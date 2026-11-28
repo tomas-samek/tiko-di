@@ -30,6 +30,11 @@ Read the skill for the job first. Each one carries a **load-bearing rule** you m
   [security model](./docs/security-model.md), the release gate (after `tiko-architect`), periodic
   audit, advisory handling. **Load-bearing rule: nothing about an undisclosed vulnerability goes
   public before its advisory is published.**
+- **A release just shipped? Look back at its cycle.** [`.ai-skills/tiko-retrospective/SKILL.md`](./.ai-skills/tiko-retrospective/SKILL.md),
+  the last step of `tiko-release`: what the cycle cost (fix-up PRs, CI reruns, failed release
+  attempts, gate findings, the owner's corrections) and one proposed change per item. **Load-bearing
+  rule: propose, don't apply — the owner picks, and each picked item becomes an investigation
+  issue in the next milestone.**
 
 ## Project Overview
 
