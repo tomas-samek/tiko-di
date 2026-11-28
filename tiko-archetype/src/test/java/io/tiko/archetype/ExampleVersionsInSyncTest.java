@@ -17,7 +17,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * release or snapshot bump. Example 13's {@code .mcp.json} runs the locally built tiko-mcp jar; the release
  * workflow bumps its jar name at both steps, so it must name the reactor version. {@code 15_quickstart} has no
  * parent (#854), so a copy of it builds on its own; the release workflow sets its {@code <tiko.version>} at both
- * steps, so it must name the reactor version too.
+ * steps, so it must name the reactor version too. The cold-start bench's Tiko comparison measures the release the
+ * README installs (#887), the baseline the architecture gate compares a release candidate against.
  */
 class ExampleVersionsInSyncTest {
 
@@ -26,6 +27,8 @@ class ExampleVersionsInSyncTest {
 
     private static final Path MCP_EXAMPLE_CONFIG = Path.of("..", "tiko-examples", "13_mcp_introspection", ".mcp.json");
     private static final Path STANDALONE_QUICKSTART = Path.of("..", "tiko-examples", "15_quickstart", "pom.xml");
+    private static final Path README = Path.of("..", "README.md");
+    private static final Path TIKO_COMPARISON = Path.of("..", "comparisons", "tiko", "pom.xml");
     private static final Set<String> SKIPPED_DIRS = Set.of("target", "build", ".gradle", "node_modules");
 
     private static final Pattern REACTOR_VERSION =
@@ -34,6 +37,8 @@ class ExampleVersionsInSyncTest {
     private static final Pattern VERSIONED_JAR = Pattern.compile("[\\w.-]+-\\d+\\.\\d+\\.\\d+(?:-SNAPSHOT)?\\.jar");
     private static final Pattern MCP_JAR = Pattern.compile("tiko-mcp-([^\"/]+)\\.jar");
     private static final Pattern TIKO_VERSION = Pattern.compile("<tiko\\.version>([^<]+)</tiko\\.version>");
+    private static final Pattern README_BOM_VERSION =
+            Pattern.compile("<artifactId>tiko-bom</artifactId>\\s*<version>([^<]+)</version>");
 
     static Stream<Path> exampleReadmes() {
         return Stream.of(Path.of("..", "tiko-examples"), Path.of("..", "tiko-examples-gradle"))
@@ -73,6 +78,17 @@ class ExampleVersionsInSyncTest {
         assertThat(firstGroup(TIKO_VERSION, quickstart))
                 .as("%s must build against the reactor version of Tiko", STANDALONE_QUICKSTART)
                 .isEqualTo(reactor);
+    }
+
+    @Test
+    void coldStartBenchMeasuresTheReleaseTheReadmeInstalls() throws IOException {
+        var released = firstGroup(README_BOM_VERSION, Files.readString(README));
+
+        assertThat(firstGroup(TIKO_VERSION, Files.readString(TIKO_COMPARISON)))
+                .as(
+                        "%s must measure the Tiko release README.md installs; bump it in the release's pin PR",
+                        TIKO_COMPARISON)
+                .isEqualTo(released);
     }
 
     private static Stream<Path> readmesUnder(Path root) {

@@ -19,7 +19,7 @@ NO-GO is a hard, specific stop.
 | `tiko-release` pre-flight | release mechanics — BOM entries, secrets, NOTICE, version inputs |
 | **`tiko-architect`** | **architecture** — abstraction coherence, invariant/VISION upholding, public-surface consistency, doc coherence |
 
-The invariants registry is `docs/architecture-invariants.md` (ARCH-1 … ARCH-21). This skill
+The invariants registry is `docs/architecture-invariants.md` (ARCH-1 … ARCH-22). This skill
 never duplicates invariant content — it references invariants by ID and directs agents to read
 their entry from the registry.
 
@@ -59,6 +59,8 @@ construct KSP cannot express is a located error with a fix. A change to any `pom
 ARCH-20: no Kotlin dependency of compile or runtime scope outside `tiko-coroutines`. A change in
 `tiko-coroutines` touches ARCH-5, ARCH-15 and ARCH-19.
 
+ARCH-22 (cold start) is in scope at every release: it is measured, not read from the delta.
+
 Output:
 
 - **In-scope invariants**: the ARCH-IDs to fan out to (e.g. ARCH-1, ARCH-7, ARCH-11).
@@ -93,6 +95,19 @@ Launch one agent per touched invariant. Each agent:
 
 Severity mapping: `violated` → `blocker`; `eroded` → `concern`; `clean` findings may carry
 `nit` if a minor drift was observed but does not affect the verdict.
+
+**ARCH-22 is measured, not judged by an agent.** Install the candidate (`mvn install -DskipTests`
+from the repository root), ask the owner to close IDEs and builds, then run:
+
+```bash
+pwsh comparisons/compare-tiko.ps1   # the release README.md installs vs the local snapshot
+```
+
+It measures both versions in alternating rounds of 20 cold JVMs and ends with one verdict line.
+`holds` → `clean`. `over the threshold` → `eroded` if `comparisons/README.md` "What Tiko's
+`create()` pays for" accounts for each cost of this release, else `violated`. `no verdict` → the
+machine was busy: measure again, never guess. Put the script's medians table and its `total_ns`
+line in the finding's evidence.
 
 ### Step 4 — Roll up
 
@@ -135,6 +150,7 @@ Produce the verdict report using the template below. The releaser reads it and a
 **VERDICT: GO | CONDITIONAL | NO-GO**
 
 Release delta: vX.Y.Z-prev..HEAD
+Cold start (ARCH-22): total_ns <prev> X ms → <candidate> Y ms, threshold T ms, `java -version` spread S ms
 Invariants in scope: ARCH-A, ARCH-B, ARCH-C, …
 Invariants triaged out: ARCH-Y (reason), ARCH-Z (reason), …
 

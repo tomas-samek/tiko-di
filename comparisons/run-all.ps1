@@ -4,13 +4,17 @@
 #
 # Output: comparisons/results/{name}.csv (Bench rows) and comparisons/results/wall.csv
 # (one row per JVM invocation: name,wall_ms).
+#
+# -TikoVersion measures another Tiko than comparisons/tiko/pom.xml pins (the release README.md
+# installs), e.g. the local snapshot; compare-tiko.ps1 uses it to compare two versions.
 
 [CmdletBinding()]
 param(
-    [int]$Samples = 10,
+    [int]$Samples = 20,
     [int]$Iter = 1,
     [string[]]$Only,
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [string]$TikoVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,11 +25,15 @@ $null = New-Item -ItemType Directory -Force -Path $resultsDir
 $mvnPath = (Get-Command mvn -ErrorAction SilentlyContinue).Source
 if (-not $mvnPath) { throw "mvn not found on PATH. Install Maven or add it to PATH before running this script." }
 
+# Passed to every Maven call; only the tiko comparison reads tiko.version.
+$versionArgs = @()
+if ($TikoVersion) { $versionArgs = @("-Dtiko.version=$TikoVersion") }
+
 function Get-RuntimeClasspath {
     param([string]$AppPomPath)
     $cpFile = [System.IO.Path]::GetTempFileName()
     try {
-        & $mvnPath -q -f $AppPomPath dependency:build-classpath "-Dmdep.outputFile=$cpFile" "-Dmdep.includeScope=runtime" | Out-Null
+        & $mvnPath -q -f $AppPomPath dependency:build-classpath "-Dmdep.outputFile=$cpFile" "-Dmdep.includeScope=runtime" @versionArgs | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "mvn dependency:build-classpath failed for $AppPomPath" }
         return (Get-Content $cpFile -Raw).Trim()
     } finally {
@@ -47,7 +55,9 @@ function Run-Comparison {
 
     if (-not $NoBuild) {
         Write-Host "  ${Name}: building..." -ForegroundColor DarkCyan
-        & $mvnPath -q -f (Join-Path $Dir 'pom.xml') package -DskipTests | Out-Null
+        # clean: a module compiled against another Tiko is not recompiled when only the version changes.
+        # install, not package: the app's classpath is resolved from the local repository below.
+        & $mvnPath -q -f (Join-Path $Dir 'pom.xml') clean install -DskipTests @versionArgs | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "$Name build failed" }
     }
 

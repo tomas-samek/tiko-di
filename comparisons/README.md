@@ -51,9 +51,23 @@ pwsh comparisons/run-all.ps1
 pwsh comparisons/analyze.ps1
 ```
 
-`run-all.ps1` builds each subproject (skipping any that don't exist yet), runs `Bench` ten times in fresh JVMs with
-`iter=1`, captures wall time and per-phase nanoTime CSV, and writes everything under `comparisons/results/` (
-gitignored).
+`run-all.ps1` builds each subproject (skipping any that don't exist yet) with `mvn clean install`, runs `Bench`
+twenty times in fresh JVMs with `iter=1`, captures wall time and per-phase nanoTime CSV, and writes everything under
+`comparisons/results/` (gitignored). `comparisons/tiko` measures the Tiko release `README.md` installs;
+`-TikoVersion <version>` measures another one, such as the local snapshot.
+
+To compare Tiko's cold start at two versions, the release gate's check (ARCH-22 in
+[`docs/architecture-invariants.md`](../docs/architecture-invariants.md)):
+
+```pwsh
+mvn -q install -DskipTests            # the local snapshot
+pwsh comparisons/compare-tiko.ps1     # the release README.md installs vs the snapshot
+pwsh comparisons/compare-tiko.ps1 -Baseline 0.2.0 -Candidate 0.7.0
+```
+
+It runs the two versions in alternating rounds (two by default), prints the medians of each run and a verdict
+against the threshold: `total_ns` may grow by at most 5 ms or 10 %, whichever is larger. Run it on an idle machine;
+it gives no verdict when `java -version` or the rounds of one version spread too far.
 
 `analyze.ps1` reads `results/*.csv` and prints a markdown comparison table: min, median, max for each phase per
 framework.
@@ -156,7 +170,7 @@ Measured and left out, because they saved nothing outside the noise:
 ## Caveats
 
 - Single machine, default JVM, default GC. Numbers will move on different hardware.
-- Ten samples per framework — enough for medians, not for tail behaviour.
+- Twenty samples per framework (ten in the May 2026 results above) — enough for medians, not for tail behaviour.
 - The `println` workload is part of the measurement. A framework whose factory eagerly initialises everything pays the
   IO cost during `create_ns`; one that lazy-inits pays it during `first_get_*`. Both are real costs the user sees.
 - `plain` is unfair to itself: `create_ns ≈ 0` because there is no container, so all the construction cost falls into

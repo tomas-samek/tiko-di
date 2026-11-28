@@ -5,7 +5,7 @@ Each invariant is a load-bearing rule for tiko-di's architecture — a constrain
 violated, erodes the compile-time-safety pitch, breaks the public contract, or introduces a
 class of runtime surprise the framework exists to prevent. The registry is independently
 citable: contributors, CLAUDE.md, and agent skills reference invariants by ID (ARCH-1 …
-ARCH-21). It is a living document — `tiko-architect` proposes additions in its step-5
+ARCH-22). It is a living document — `tiko-architect` proposes additions in its step-5
 self-audit whenever a release introduces a new rule that should be codified.
 
 ---
@@ -570,3 +570,31 @@ at the 0.8.0 gate.
 **Violation looks like.** A generator emitting Kotlin; a KSP compile that fails in generated
 Java (`*.java` in the error location) for a declaration the user wrote; or a rejection with no
 suggested fix.
+
+---
+
+### ARCH-22 — cold start grows only by what it buys
+
+**Statement.** On the cold-start bench in `comparisons/`, the median `total_ns` of a release
+candidate (`create + first_get_a + first_get_b + close`) is at most 5 ms or 10 % above the
+previous release's, whichever is larger. Growth above that is accounted for:
+`comparisons/README.md` "What Tiko's `create()` pays for" names each cost, how many ms it takes and
+what it buys.
+
+**Rationale.** Start-up cost is part of what the README measures and publishes, and it grows a
+millisecond at a time: from 0.2.0 to 0.7.0 `total_ns` went from 60–65 to 74–75 ms over seven
+releases, and no one decided it (#885). Tiko does not have to be the fastest. What it costs is
+chosen, and written down.
+
+**Anchor.** `comparisons/compare-tiko.ps1`, which measures both versions back to back and prints
+the verdict; `comparisons/README.md` "What Tiko's `create()` pays for";
+`ExampleVersionsInSyncTest.coldStartBenchMeasuresTheReleaseTheReadmeInstalls`, which keeps the
+bench on the release `README.md` installs. Recorded at the 0.8.0 gate (#887).
+
+**Measuring.** By hand, on an idle machine (IDEs and builds closed), not in CI: on a shared
+runner the timing measures the runner. The script gives no verdict when `java -version` spreads
+by more than 5 ms across its runs, or when one version's rounds disagree by more than 3 ms or
+10 %.
+
+**Violation looks like.** Growth over the threshold that `comparisons/README.md` does not account
+for (violated, NO-GO). Growth over it with each cost named is eroded (CONDITIONAL).
