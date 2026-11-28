@@ -480,6 +480,13 @@ If this fails, you've shipped a coordinate that doesn't quite work
 for users — file an issue, cut a patch release. The cell-1 cleanup
 to canonical `0.2.2` BOM shape is the worked example.
 
+## Step 9 — the retrospective (last)
+
+Once the release notes are out and the pin PR is merged, run **`/tiko-retrospective`** over
+`v<prior>..v<X.Y.Z>`: what the cycle cost, with a proposed change for each item. The owner picks;
+the picked items become investigation issues in the next milestone. See
+[`.ai-skills/tiko-retrospective/SKILL.md`](../tiko-retrospective/SKILL.md).
+
 ## Common traps from prior releases
 
 The pre-flight section above already gates the structural ones. These
