@@ -127,6 +127,32 @@ Four clusters emerge:
 
 The dominant axis for cold-start cost is **eager vs lazy init**. "Compile-time vs runtime" matters as a secondary multiplier — within each laziness class the compile-time framework is cheaper (Tiko < Guice; Avaje < Spring). But Avaje (compile-time + eager) is slower than Guice (runtime + lazy), because eagerness costs more than reflection saves at this scale.
 
+## What Tiko's `create()` pays for since 0.2.0
+
+The results above were measured on Tiko 0.1.0 in May 2026. On 2026-11-28 Tiko `main` (`c15ec049`) and
+0.2.0 ran back to back: 20 cold JVMs per round, two rounds, Java 21.0.9, an idle machine (#885).
+
+| | `create` | `first_get_a` | `close` | `total_ns` |
+|---|---:|---:|---:|---:|
+| Tiko 0.2.0 | 40–44 | 19–20 | 0.7–0.8 | 60–65 |
+| Tiko `main` | 53 | 19 | 3.0 | 74–75 |
+
+A bench run loads 1252 classes on `main` and 1169 on 0.2.0, of them 69 and 44 Tiko classes. Where the
+extra time goes, from class-load timestamps (median of 12 runs) and by taking each piece out:
+
+| Cost | ms | What it buys |
+|---|---:|---|
+| Finding each module's container through `ServiceLoader` (`TikoModule`) | ~5 | Several Tiko modules boot from one shaded fat jar. A fat jar keeps one copy of a fixed-path resource, but merges `META-INF/services` (#537). |
+| Runtime parts added since 0.2.0, about 1 ms each: the overflow policy, the bound `@Configuration` records, the unit-of-work carrier, the threads the container owns | ~4 | Backpressure for async handlers (#109), the framework's own `tiko.*` keys bound like any `@Configuration` (#114), a unit of work across coroutine suspension (#677), and a report of any thread that outlives `close()` (#634). |
+| `close()` stopping the threads the container owns | ~2 | Async handlers in flight finish, with their transports still open, before the container closes (#721). |
+
+Measured and left out, because they saved nothing outside the noise:
+
+- A class instead of the `OverrideKey` record, and a loop instead of the stream in `ModuleDescriptors`.
+  The first lambda and the first record `hashCode` cost the same wherever they come first, and an
+  application pays them anyway.
+- Reading `META-INF/services/io.tiko.TikoModule` without loading the module classes.
+
 ## Caveats
 
 - Single machine, default JVM, default GC. Numbers will move on different hardware.
