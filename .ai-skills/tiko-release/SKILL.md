@@ -320,6 +320,9 @@ Spots to bump to `<X.Y.Z>`:
 - `site/index.html` — the `tiko-bom` version between the
   `<!-- sync:bom-version -->` markers in the Install snippet.
   `SiteInSyncTest` fails the build if it disagrees with the README.
+- `comparisons/tiko/pom.xml` — `<tiko.version>`, the release the cold-start bench measures and
+  the next `tiko-architect` gate (ARCH-22) compares against. `ExampleVersionsInSyncTest` fails
+  the build if it disagrees with the README.
 
 Then sweep for stragglers (substitute the *prior* version):
 
@@ -342,6 +345,25 @@ git commit -am "docs(readme): bump version pins to <X.Y.Z>"
 The canonical verification is Step 8 below — a fresh-`m2` `mvn compile`
 against the copy-pasted snippet proves the bumped coordinate actually
 resolves before the PR merges.
+
+### Measure the cold-start table again (in the pin PR)
+
+The published table goes stale with every release (#887). On an idle machine (ask the owner to
+close IDEs and builds), once the bumped `comparisons/tiko/pom.xml` resolves from Central:
+
+```bash
+pwsh comparisons/run-all.ps1    # all eight frameworks, 20 cold JVMs each
+pwsh comparisons/analyze.ps1    # markdown tables
+```
+
+Update, in the same PR:
+
+- `README.md` "Measured cold-start": the table, the run description above it and the clusters
+  paragraph below it.
+- `comparisons/README.md` "Latest results": both tables and the reading bullets whose numbers
+  moved.
+- `comparisons/README.md` "What Tiko's `create()` pays for": when the `tiko-architect` gate found
+  ARCH-22 over the threshold, the costs it accounted for, under this release.
 
 ### After the pin PR merges — check the two pages that show the install snippet
 
