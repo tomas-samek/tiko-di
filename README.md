@@ -67,13 +67,28 @@ The annotation processor validates all dependencies at compile-time and generate
 
 **Lifecycle & imperative publish.** `Tiko.create(...)` returns an `AutoCloseable` container you manage (try-with-resources above). For a long-lived process — an HTTP service, a Kafka consumer, a scheduler — use `Tiko.daemon(...)` (it installs a graceful-shutdown hook so `@PreDestroy` runs on `Ctrl+C` / `SIGTERM`) and keep the process alive with the one canonical idiom `daemon.awaitShutdown()`; an HTTP server is a component the container starts and stops ([HTTP cookbook](./docs/cookbooks/http.md)). To publish events imperatively from inside a component, inject `EventBus` as a constructor dependency — it is built-in, no plain-class workaround. Details: the [`tiko-build`](./.ai-skills/tiko-build/SKILL.md) skill and [events.md](./docs/events.md).
 
-## Installation
+## Get started
 
-Tiko ships to Maven Central. Java projects take it with Maven, Kotlin projects with Gradle and KSP2: the same artifacts, the same compile-time checks, and the generated wiring is plain Java either way.
+Pick your language. Java projects build with Maven, Kotlin projects with Gradle and KSP2: the same artifacts from Maven Central, the same compile-time checks, and the generated wiring is plain Java either way. Each path starts a runnable project in two commands, or adds Tiko to a build you already have.
 
-### Maven (Java)
+### Java · Maven
 
-Import the BOM once — then declare the artifacts (and the annotation-processor path) without restating the version:
+**Start a new project** from the archetype. It writes a runnable project: a `Main`, one `@Component`, and context files for coding agents. The annotation processor runs in `compile`, so a dependency it can't resolve fails there, not at startup.
+
+```bash
+mvn archetype:generate \
+    -DarchetypeGroupId=io.github.tomas-samek \
+    -DarchetypeArtifactId=tiko-archetype \
+    -DarchetypeVersion=0.8.0 \
+    -DgroupId=com.example \
+    -DartifactId=my-app \
+    -DinteractiveMode=false
+
+cd my-app
+mvn compile exec:java   # prints: Hello, world!
+```
+
+**Add Tiko to an existing Maven build.** Import the BOM once, then declare the artifacts (and the annotation-processor path) without restating the version:
 
 ```xml
 <dependencyManagement>
@@ -127,9 +142,20 @@ The `tiko-bom` import is the single place the version lives; `maven-compiler-plu
 
 > **On JDK 23+?** `javac` no longer runs annotation processing implicitly — the snippet above is already correct (it requires `maven-compiler-plugin` ≥ 3.13.0). For Gradle on Java, plain `javac`, and the legacy `<proc>full</proc>` opt-in, see [docs/jdk-23-setup.md](./docs/jdk-23-setup.md).
 
-### Gradle + KSP (Kotlin)
+### Kotlin · Gradle + KSP
 
-Tiko's annotation processor runs on KSP2. The plugins and dependencies, from [`kotlin-starter/build.gradle.kts`](./tiko-examples-gradle/kotlin-starter/build.gradle.kts) (test dependencies trimmed):
+**Start a new project** from the [`tiko-kotlin-starter`](https://github.com/tomas-samek/tiko-kotlin-starter) template: one `@Component`, a `main` that boots the container, a `@TikoTest`, and context files for coding agents. On GitHub, click **Use this template**, or use the GitHub CLI:
+
+```bash
+gh repo create my-service --private --clone --template tomas-samek/tiko-kotlin-starter
+
+cd my-service
+./gradlew build run   # prints: Hello, world!
+```
+
+Then rename `com.example` and `rootProject.name` in `settings.gradle.kts`; `tikoVersion` in `gradle.properties` is the Tiko release it builds against.
+
+**Add Tiko to an existing Gradle build.** Tiko's annotation processor runs on KSP2. The plugins and dependencies, from [`kotlin-starter/build.gradle.kts`](./tiko-examples-gradle/kotlin-starter/build.gradle.kts) (test dependencies trimmed):
 
 ```kotlin
 plugins {
@@ -149,36 +175,6 @@ dependencies {
 
 Construct rules, nullability rules, and coroutines (`tiko-coroutines`: a unit of work across suspension, `suspend` event handlers and Kafka bridges) are in [`reference/kotlin.md`](./.ai-skills/tiko-build/reference/kotlin.md).
 
-### Start a new project
-
-Both starting points give a runnable project with a `Main` and one `@Component`, plus AI-assistant context files.
-
-**Maven (Java): the archetype.**
-
-```bash
-mvn archetype:generate \
-    -DarchetypeGroupId=io.github.tomas-samek \
-    -DarchetypeArtifactId=tiko-archetype \
-    -DarchetypeVersion=0.8.0 \
-    -DgroupId=com.example \
-    -DartifactId=my-app \
-    -DinteractiveMode=false
-
-cd my-app
-mvn compile exec:java   # prints: Hello, world!
-```
-
-**Gradle (Kotlin): the starter.** On GitHub, **Use this template** on [`tiko-kotlin-starter`](https://github.com/tomas-samek/tiko-kotlin-starter), or with the GitHub CLI:
-
-```bash
-gh repo create my-service --private --clone --template tomas-samek/tiko-kotlin-starter
-
-cd my-service
-./gradlew build run   # prints: Hello, world!
-```
-
-It also has a `@TikoTest`. Rename `com.example` and `rootProject.name` in `settings.gradle.kts`; `tikoVersion` in `gradle.properties` is the Tiko release it builds against.
-
 Both projects ship with AI-context files for the major coding agents — `CLAUDE.md` (canonical), `AGENTS.md`, `.cursor/rules/tiko.md`, `.github/copilot-instructions.md`, `.junie/guidelines.md`, `.mcp.json`, and `.ai-skills/tiko-build/SKILL.md` (the orchestrator-model skill — decision tree + `@Produces` cookbook + anti-pattern redirects). Each tool-specific file points at the canonical sources, so edit one file when conventions change.
 
 ## Your first service
@@ -196,7 +192,7 @@ first. Build:
 
 - **Step by step:** [docs/getting-started.md](./docs/getting-started.md) builds a small HTTP + database + event service with a test, one file at a time.
 - **Reference shape?** [`tiko-examples/15_quickstart`](./tiko-examples/15_quickstart) — the finished service from that page, and the canonical small service the skill cites. Copy it out of a [release tag](https://github.com/tomas-samek/tiko-di/tags), 0.8.0 or later, to start your own.
-- **Scaffold a fresh project?** The Maven archetype or the Kotlin starter — see [Start a new project](#start-a-new-project) above.
+- **Scaffold a fresh project?** The Maven archetype or the Kotlin starter — see [Get started](#get-started) above.
 - **Long-form prose?** [`docs/orchestrator-model.md`](./docs/orchestrator-model.md), the recipes behind the shape.
 - **Kotlin?** Gradle + KSP is supported — setup, construct rules and nullability rules are in [`reference/kotlin.md`](./.ai-skills/tiko-build/reference/kotlin.md); runnable builds: [`tiko-examples-gradle/`](./tiko-examples-gradle) (starter, quickstart, Ktor + Exposed REST API, Kafka consumer, transactional outbox). Coroutines come with `tiko-coroutines`: a unit of work across suspension, `suspend` event handlers and `suspend` Kafka bridges.
 

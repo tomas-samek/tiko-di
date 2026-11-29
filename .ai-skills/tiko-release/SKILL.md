@@ -302,7 +302,7 @@ downloadable yet.
 Spots to bump to `<X.Y.Z>`:
 
 - `README.md` — the `**Status: <ver> on Maven Central.**` line.
-- `README.md` — the `tiko-bom` `<version>` in the `## Installation`
+- `README.md` — the `tiko-bom` `<version>` in the `## Get started`
   BOM-import snippet. This is now the **single** place the module and
   annotation-processor versions resolve from (`#316`), so the dep blocks
   and the `annotationProcessorPaths` path carry no version — don't
@@ -310,7 +310,7 @@ Spots to bump to `<X.Y.Z>`:
 - `README.md` — `-DarchetypeVersion=<ver>` in the archetype scaffold
   command.
 - `README.md` — the four `io.github.tomas-samek:tiko-*:<ver>` coordinates in the
-  `### Gradle + KSP (Kotlin)` snippet.
+  `### Kotlin · Gradle + KSP` snippet.
 - The agent prompt between the `<!-- sync:agent-prompt -->` markers, in `README.md`,
   `docs/getting-started.md` and `site/index.html`: the two `<ver>` it names.
   `AgentPromptInSyncTest` fails the build if a copy differs or names another version.
@@ -323,9 +323,10 @@ Spots to bump to `<X.Y.Z>`:
 - `docs/testing.md` — nothing to bump: its `tiko-test` snippet carries no
   version (BOM-managed). Don't re-add one.
 - `site/index.html` — the `tiko-bom` version between the
-  `<!-- sync:bom-version -->` markers in the Install snippet, and the four
+  `<!-- sync:bom-version -->` markers in the Install snippet, the
+  `-DarchetypeVersion` between the `<!-- sync:archetype-version -->` markers, and the four
   coordinates between the `<!-- sync:gradle-install -->` markers.
-  `SiteInSyncTest` fails the build if either disagrees with the README's BOM version.
+  `SiteInSyncTest` fails the build if any of them disagrees with the README's BOM version.
 - `comparisons/tiko/pom.xml` — `<tiko.version>`, the release the cold-start bench measures and
   the next `tiko-architect` gate (ARCH-22) compares against. `ExampleVersionsInSyncTest` fails
   the build if it disagrees with the README.
@@ -371,23 +372,13 @@ Update, in the same PR:
 - `comparisons/README.md` "What Tiko's `create()` pays for": when the `tiko-architect` gate found
   ARCH-22 over the threshold, the costs it accounted for, under this release.
 
-### After the pin PR merges — check the two pages that show the install snippet
+### After the pin PR merges — check the project page
 
-- **Project page**, `https://tomas-samek.github.io/tiko-di/`: deploys from
-  `site/` on a push to `main` that touches `site/**` (`pages.yml`). Confirm
-  the run for the merge commit succeeded and the page shows `<X.Y.Z>`.
-- **The owner's portfolio page**, `https://tomas-samek.github.io/projects/tiko-di/`:
-  lives in another repository (`tomas-samek/tomas-samek.github.io`) and
-  renders this README when that site builds — on a push there, or once a
-  night. A merge here does not rebuild it, so it keeps the prior version
-  until the next night (`0.7.0`: its Installation section still said
-  `0.6.0` hours after the pin PR merged). Rebuild it and check:
-
-```bash
-gh workflow run deploy.yml -R tomas-samek/tomas-samek.github.io --ref main
-# once that run finishes — expect 0:
-curl -s https://tomas-samek.github.io/projects/tiko-di/ | grep -c "<prior X.Y.Z>"
-```
+**Project page**, `https://tomas-samek.github.io/tiko-di/`: deploys from `site/` on a push to
+`main` that touches `site/**` (`pages.yml`). Confirm the run for the merge commit succeeded and
+the page shows `<X.Y.Z>`. It is the only page outside GitHub that shows the install snippet: the
+owner's portfolio (`tomas-samek/tomas-samek.github.io`) links its Tiko card here, and its old
+`/projects/tiko-di/` URL only redirects here, so there is no second copy to rebuild.
 
 ### Update the Kotlin starter (`tomas-samek/tiko-kotlin-starter`)
 

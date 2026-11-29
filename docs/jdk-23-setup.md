@@ -6,7 +6,7 @@ Starting with **JDK 23**, `javac` no longer runs annotation processing implicitl
 
 ## Maven (recommended)
 
-The snippet in the [README installation section](../README.md#installation) is already correct for JDK 23+ — `<annotationProcessorPaths>` passes `--processor-path` to `javac`, which satisfies the explicit-opt-in requirement. **Requires `maven-compiler-plugin` ≥ 3.13.0**; older versions of the plugin do not reliably forward the flag on JDK 23+.
+The snippet in the [README installation section](../README.md#get-started) is already correct for JDK 23+ — `<annotationProcessorPaths>` passes `--processor-path` to `javac`, which satisfies the explicit-opt-in requirement. **Requires `maven-compiler-plugin` ≥ 3.13.0**; older versions of the plugin do not reliably forward the flag on JDK 23+.
 
 If you are on an older plugin version and cannot upgrade, force processing explicitly:
 

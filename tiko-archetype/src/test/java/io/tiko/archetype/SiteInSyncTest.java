@@ -57,6 +57,17 @@ class SiteInSyncTest {
                 .isEqualTo(firstGroup(README_BOM_VERSION, Files.readString(README)));
     }
 
+    @Test
+    void archetypeVersionMatchesReadme() throws IOException {
+        var pageVersion =
+                SitePage.section(Files.readString(PAGE), "archetype-version").strip();
+
+        assertThat(pageVersion)
+                .as("site/index.html archetype command names a different -DarchetypeVersion than README.md's"
+                        + " tiko-bom snippet. Bump both on release (tiko-release skill, Step 6).")
+                .isEqualTo(firstGroup(README_BOM_VERSION, Files.readString(README)));
+    }
+
     static Stream<Arguments> jdkListings() throws IOException {
         var page = Files.readString(PAGE);
         var readme = Files.readString(README);
@@ -97,7 +108,7 @@ class SiteInSyncTest {
         var pageSnippet = SitePage.section(Files.readString(PAGE), "install");
 
         assertThat(artifactIds(pageSnippet))
-                .as("site/index.html install snippet lists different artifacts than README.md's Installation"
+                .as("site/index.html install snippet lists different artifacts than README.md's Get started"
                         + " snippet. A visitor copying the page's snippet must get everything the README lists.")
                 .isEqualTo(artifactIds(readmeInstallSnippet(Files.readString(README))));
     }
@@ -171,19 +182,19 @@ class SiteInSyncTest {
         return "site/index.html " + where + " (sync:jdks #" + (index + 1) + ")";
     }
 
-    /** The first {@code ```xml} block after README's {@code ## Installation} heading. */
+    /** The first {@code ```xml} block after README's {@code ## Get started} heading. */
     private static String readmeInstallSnippet(String readme) {
         return readmeBlock(readme, "xml");
     }
 
-    /** The first fenced block in {@code language} after README's {@code ## Installation} heading. */
+    /** The first fenced block in {@code language} after README's {@code ## Get started} heading. */
     private static String readmeBlock(String readme, String language) {
         var fence = "```" + language;
-        var heading = readme.indexOf("## Installation");
+        var heading = readme.indexOf("## Get started");
         var open = heading < 0 ? -1 : readme.indexOf(fence, heading);
         var close = open < 0 ? -1 : readme.indexOf("```", open + fence.length());
         if (close < 0) {
-            throw new IllegalStateException("No " + fence + " block under '## Installation' in README.md");
+            throw new IllegalStateException("No " + fence + " block under '## Get started' in README.md");
         }
         return readme.substring(open, close);
     }
