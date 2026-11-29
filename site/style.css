@@ -123,6 +123,7 @@ h3 { font: 600 1.05rem/1.3 var(--sans); margin: 0 0 8px; }
 .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .panel { min-width: 0; }
 .panel-title { font: 13px var(--mono); color: var(--text-3); margin: 0 0 6px; }
+.after-panels { margin-top: 32px; }
 pre {
   margin: 0;
   background: var(--code-bg);

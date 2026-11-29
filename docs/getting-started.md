@@ -13,6 +13,18 @@ Prefer to start from the finished service? Copy `tiko-examples/15_quickstart` ou
 [release tag](https://github.com/tomas-samek/tiko-di/tags), 0.8.0 or later. It is a standalone Maven
 project that builds against that release.
 
+Building with a coding agent? Paste this prompt into an empty directory's session, and describe the
+service after `Build:`. The project it starts from carries the agent context and the build skill.
+
+<!-- sync:agent-prompt -->
+```text
+Start a Tiko 0.8.0 service from the archetype
+io.github.tomas-samek:tiko-archetype:0.8.0 (Java) or the GitHub template
+tomas-samek/tiko-kotlin-starter (Kotlin). Read its .ai-skills/tiko-build/SKILL.md
+first. Build:
+```
+<!-- /sync:agent-prompt -->
+
 ## 1. The project
 
 You need Java 21+ and Maven 3.8+. Start from the [README's installation section](../README.md#installation):

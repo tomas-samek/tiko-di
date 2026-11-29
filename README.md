@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://tomas-samek.github.io/banners/dark/tiko-di.svg">
-  <img alt="tiko-di: Compile-time orchestrator for Java 21+" src="https://tomas-samek.github.io/banners/light/tiko-di.svg" width="100%">
+  <img alt="tiko-di: Compile-time orchestrator for Java and Kotlin" src="https://tomas-samek.github.io/banners/light/tiko-di.svg" width="100%">
 </picture>
 
 # Tiko DI
 
-> A compile-time orchestrator for Java 21+: dependency injection and an event bus in the core, your libraries plugged in through `@Produces`
+> A compile-time orchestrator for Java and Kotlin on JDK 21+: dependency injection and an event bus in the core, your libraries plugged in through `@Produces`
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.tomas-samek/tiko-bom?label=Maven%20Central&color=blue)](https://central.sonatype.com/artifact/io.github.tomas-samek/tiko-bom)
 [![Build](https://github.com/tomas-samek/tiko-di/actions/workflows/maven.yml/badge.svg?branch=main)](https://github.com/tomas-samek/tiko-di/actions/workflows/maven.yml)
@@ -69,7 +69,11 @@ The annotation processor validates all dependencies at compile-time and generate
 
 ## Installation
 
-Tiko ships to Maven Central. Import the BOM once — then declare the artifacts (and the annotation-processor path) without restating the version:
+Tiko ships to Maven Central. Java projects take it with Maven, Kotlin projects with Gradle and KSP2: the same artifacts, the same compile-time checks, and the generated wiring is plain Java either way.
+
+### Maven (Java)
+
+Import the BOM once — then declare the artifacts (and the annotation-processor path) without restating the version:
 
 ```xml
 <dependencyManagement>
@@ -77,7 +81,7 @@ Tiko ships to Maven Central. Import the BOM once — then declare the artifacts 
         <dependency>
             <groupId>io.github.tomas-samek</groupId>
             <artifactId>tiko-bom</artifactId>
-            <version>0.7.0</version>
+            <version>0.8.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -121,17 +125,41 @@ Tiko ships to Maven Central. Import the BOM once — then declare the artifacts 
 
 The `tiko-bom` import is the single place the version lives; `maven-compiler-plugin` ≥ 3.12.0 resolves the `annotationProcessorPaths` version from it too (3.13.0 pinned above for JDK 23+ — see the note below). The BOM also manages the optional `tiko-kafka` / `tiko-mcp` / `tiko-test` modules.
 
-> **On JDK 23+?** `javac` no longer runs annotation processing implicitly — the snippet above is already correct (it requires `maven-compiler-plugin` ≥ 3.13.0). For Gradle, plain `javac`, and the legacy `<proc>full</proc>` opt-in, see [docs/jdk-23-setup.md](./docs/jdk-23-setup.md).
+> **On JDK 23+?** `javac` no longer runs annotation processing implicitly — the snippet above is already correct (it requires `maven-compiler-plugin` ≥ 3.13.0). For Gradle on Java, plain `javac`, and the legacy `<proc>full</proc>` opt-in, see [docs/jdk-23-setup.md](./docs/jdk-23-setup.md).
 
-### Scaffold a new project (archetype)
+### Gradle + KSP (Kotlin)
 
-The fastest way to start a fresh project — generates a runnable single-module Tiko DI project with a minimal `Main` + one `@Component`, plus AI-assistant context files:
+Tiko's annotation processor runs on KSP2. The plugins and dependencies, from [`kotlin-starter/build.gradle.kts`](./tiko-examples-gradle/kotlin-starter/build.gradle.kts) (test dependencies trimmed):
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.4.21"
+    id("com.google.devtools.ksp") version "2.3.13"
+}
+
+dependencies {
+    implementation("io.github.tomas-samek:tiko-api:0.8.0")
+    implementation("io.github.tomas-samek:tiko-runtime:0.8.0")
+    // Tiko's annotation processor runs on KSP; the generated container is Java.
+    ksp("io.github.tomas-samek:tiko-processor:0.8.0")
+    // The processor runs on the test compile too, so @TestComponent overrides apply.
+    kspTest("io.github.tomas-samek:tiko-processor:0.8.0")
+}
+```
+
+Construct rules, nullability rules, and coroutines (`tiko-coroutines`: a unit of work across suspension, `suspend` event handlers and Kafka bridges) are in [`reference/kotlin.md`](./.ai-skills/tiko-build/reference/kotlin.md).
+
+### Start a new project
+
+Both starting points give a runnable project with a `Main` and one `@Component`, plus AI-assistant context files.
+
+**Maven (Java): the archetype.**
 
 ```bash
 mvn archetype:generate \
     -DarchetypeGroupId=io.github.tomas-samek \
     -DarchetypeArtifactId=tiko-archetype \
-    -DarchetypeVersion=0.7.0 \
+    -DarchetypeVersion=0.8.0 \
     -DgroupId=com.example \
     -DartifactId=my-app \
     -DinteractiveMode=false
@@ -140,15 +168,37 @@ cd my-app
 mvn compile exec:java   # prints: Hello, world!
 ```
 
-The generated project ships with AI-context files for the major coding agents — `CLAUDE.md` (canonical), `AGENTS.md`, `.cursor/rules/tiko.md`, `.github/copilot-instructions.md`, `.junie/guidelines.md`, `.ai-skills/SKILL.md`, and `.ai-skills/tiko-build/SKILL.md` (the orchestrator-model skill — decision tree + `@Produces` cookbook + anti-pattern redirects). Each tool-specific file points at the canonical sources, so edit one file when conventions change.
+**Gradle (Kotlin): the starter.** On GitHub, **Use this template** on [`tiko-kotlin-starter`](https://github.com/tomas-samek/tiko-kotlin-starter), or with the GitHub CLI:
+
+```bash
+gh repo create my-service --private --clone --template tomas-samek/tiko-kotlin-starter
+
+cd my-service
+./gradlew build run   # prints: Hello, world!
+```
+
+It also has a `@TikoTest`. Rename `com.example` and `rootProject.name` in `settings.gradle.kts`; `tikoVersion` in `gradle.properties` is the Tiko release it builds against.
+
+Both projects ship with AI-context files for the major coding agents — `CLAUDE.md` (canonical), `AGENTS.md`, `.cursor/rules/tiko.md`, `.github/copilot-instructions.md`, `.junie/guidelines.md`, `.mcp.json`, and `.ai-skills/tiko-build/SKILL.md` (the orchestrator-model skill — decision tree + `@Produces` cookbook + anti-pattern redirects). Each tool-specific file points at the canonical sources, so edit one file when conventions change.
 
 ## Your first service
 
+With a coding agent? Paste this prompt into an empty directory's session, and describe the service after `Build:`.
+
+<!-- sync:agent-prompt -->
+```text
+Start a Tiko 0.8.0 service from the archetype
+io.github.tomas-samek:tiko-archetype:0.8.0 (Java) or the GitHub template
+tomas-samek/tiko-kotlin-starter (Kotlin). Read its .ai-skills/tiko-build/SKILL.md
+first. Build:
+```
+<!-- /sync:agent-prompt -->
+
 - **Step by step:** [docs/getting-started.md](./docs/getting-started.md) builds a small HTTP + database + event service with a test, one file at a time.
 - **Reference shape?** [`tiko-examples/15_quickstart`](./tiko-examples/15_quickstart) — the finished service from that page, and the canonical small service the skill cites. Copy it out of a [release tag](https://github.com/tomas-samek/tiko-di/tags), 0.8.0 or later, to start your own.
-- **Scaffold a fresh project?** Maven archetype — see [Scaffold a new project](#scaffold-a-new-project-archetype) above.
+- **Scaffold a fresh project?** The Maven archetype or the Kotlin starter — see [Start a new project](#start-a-new-project) above.
 - **Long-form prose?** [`docs/orchestrator-model.md`](./docs/orchestrator-model.md), the recipes behind the shape.
-- **Kotlin?** Gradle + KSP is supported — setup, construct rules and nullability rules are in [`reference/kotlin.md`](./.ai-skills/tiko-build/reference/kotlin.md); runnable builds: [`tiko-examples-gradle/`](./tiko-examples-gradle) (quickstart, Ktor + Exposed REST API, Kafka consumer, transactional outbox). Coroutines are the next Kotlin milestone: `suspend` handlers and bridges ([Kotlin K2](https://github.com/tomas-samek/tiko-di/milestone/20)).
+- **Kotlin?** Gradle + KSP is supported — setup, construct rules and nullability rules are in [`reference/kotlin.md`](./.ai-skills/tiko-build/reference/kotlin.md); runnable builds: [`tiko-examples-gradle/`](./tiko-examples-gradle) (starter, quickstart, Ktor + Exposed REST API, Kafka consumer, transactional outbox). Coroutines come with `tiko-coroutines`: a unit of work across suspension, `suspend` event handlers and `suspend` Kafka bridges.
 
 ## The three buckets
 
@@ -281,23 +331,23 @@ policy — a different layer than framework logging.
 
 ## Measured cold-start
 
-The `comparisons/` directory holds eight self-contained, side-by-side implementations of the same four-singleton, two-module workload — plain Java (no DI), Tiko, Dagger 2, Avaje Inject, HK2, Guice, Spring, and Micronaut (`micronaut-inject` only). Median of 10 cold JVM invocations, default JVM, default GC, Java 21, on a development laptop. **These numbers move on different hardware** — re-run locally before drawing conclusions.
+The `comparisons/` directory holds eight self-contained, side-by-side implementations of the same four-singleton, two-module workload — plain Java (no DI), Tiko, Dagger 2, Avaje Inject, HK2, Guice, Spring, and Micronaut (`micronaut-inject` only). Median of 20 cold JVM invocations, default JVM, default GC, Java 21, on a development laptop, Tiko 0.8.0. **These numbers move on different hardware** — re-run locally before drawing conclusions.
 
 | Framework                        | Wall-clock (ms) | `total_ns` (ms) | Style                      |
 |----------------------------------|----------------:|----------------:|----------------------------|
-| _jvm baseline (`java -version`)_ |             104 |               — | —                          |
-| plain (no DI)                    |             172 |              36 | floor reference            |
-| **dagger**                       |         **186** |          **44** | compile-time, lazy         |
-| **tiko**                         |         **202** |          **61** | compile-time, lazy         |
-| avaje                            |             228 |             105 | compile-time, eager        |
-| hk2                              |             307 |             159 | runtime, reflection, lazy  |
-| guice                            |             373 |             230 | runtime, reflection, lazy  |
-| micronaut (inject-only)          |             459 |             308 | compile-time, eager + AOP  |
-| spring                           |             529 |             368 | runtime, reflection, eager |
+| _jvm baseline (`java -version`)_ |              63 |               — | —                          |
+| plain (no DI)                    |             133 |              35 | floor reference            |
+| **dagger**                       |         **141** |          **39** | compile-time, lazy         |
+| **tiko**                         |         **172** |          **76** | compile-time, lazy         |
+| avaje                            |             171 |              95 | compile-time, eager        |
+| hk2                              |             227 |             133 | runtime, reflection, lazy  |
+| guice                            |             298 |             199 | runtime, reflection, lazy  |
+| spring                           |             363 |             266 | runtime, reflection, eager |
+| micronaut (inject-only)          |             388 |             285 | compile-time, eager + AOP  |
 
 The `total_ns` column sums the four phases the bench measures (`create + first_get_a + first_get_b + close`) and is the apples-to-apples comparison: it accounts for both eager (Avaje, Spring, Micronaut) and lazy (Tiko, Dagger, Guice, HK2) initialisation strategies. See [`comparisons/README.md`](./comparisons/README.md) for full per-phase tables, methodology, caveats, and reproduction.
 
-The honest reading: the dominant axis is **lazy vs eager init**, not "compile-time vs runtime." Four clusters emerge — lean compile-time-lazy (plain, Dagger, Tiko at 36–61 ms `total_ns`), compile-time-eager (Avaje at 105 ms), runtime-reflection-lazy (HK2, Guice at 159–230 ms), and eager-with-overhead (Micronaut, Spring at 308–368 ms). Within each laziness class the compile-time framework is cheaper (Tiko < Guice; Avaje < Spring), but Avaje (compile-time + eager) is slower than HK2 and Guice (runtime + lazy) — eagerness costs more than reflection saves at this scale.
+The honest reading: two axes. **Compile-time vs runtime** sets the scale — Dagger, Tiko and Avaje (39–95 ms `total_ns`) all come in below the runtime-reflection frameworks HK2, Guice and Spring (133–266 ms). Micronaut is the exception: its wiring is generated, but its bean definitions are service-loaded, built eagerly and wrapped in AOP infrastructure at run time (285 ms). **Lazy vs eager** matters inside each class: Avaje (eager) pays about 55 ms over Dagger (lazy), Spring (eager) about 67 ms over Guice (lazy). Tiko is lazy like Dagger; its `create()` takes 53 ms against Dagger's 12 for the module discovery and runtime parts listed in [What Tiko's `create()` pays for](./comparisons/README.md#what-tikos-create-pays-for-since-020). On wall-clock, Tiko and Avaje tie.
 
 ## Working with AI agents
 
@@ -339,8 +389,7 @@ on open with no setup beyond installing jbang.
 - **Phase 7 — Resiliency layer.** ✅ Closed, shipped in 0.3.0. Handler timeouts, retries with backoff, bounded-queue backpressure (`OverflowPolicy`), executor pool settings, dead-letter routing.
 - **Phase 8 — Distributed transports.** ✅ Closed. The pluggable serializer SPI (`EventSerializer`) shipped in 0.4.0; RabbitMQ and JMS adapters are unscheduled.
 - **Phase 9 — Examples & docs polish.** ✅ Closed. Profiles demo, strict-mode config demo, advanced-feature examples (`@EventTriggers`, scoped suppliers, origin chain, `TikoOptions`).
-- **Since then.** 0.4.0 (Kafka test seam), 0.5.0 (async handlers own their unit of work), 0.6.0 (hardening), 0.7.0 (Kotlin on Gradle and KSP2).
-- **Planned.** 0.8.0 together with Kotlin K2 — coroutines.
+- **Since then.** 0.4.0 (Kafka test seam), 0.5.0 (async handlers own their unit of work), 0.6.0 (hardening), 0.7.0 (Kotlin on Gradle and KSP2), 0.8.0 (Kotlin coroutines).
 
 Full detail in [docs/roadmap.md](./docs/roadmap.md).
 
@@ -406,4 +455,4 @@ Project: <https://github.com/tomas-samek/tiko-di>
 
 ---
 
-**Tiko** — Compile-time dependency injection for Java 21+, with first-class event handling.
+**Tiko** — Compile-time dependency injection for Java and Kotlin on JDK 21+, with first-class event handling.

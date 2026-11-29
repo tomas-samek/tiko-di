@@ -20,7 +20,7 @@ Design: `docs/superpowers/specs/2026-10-05-github-pages-landing-design.md`.
 | Deploy | `.github/workflows/pages.yml`, which runs on pushes to `main` that touch `site/**` or itself, plus `workflow_dispatch` |
 | Compile-error demo guard | `tiko-processor/.../SiteCompileErrorDemoTest` compiles the page's `OrderService` / `PaymentGateway` and compares the shown error |
 | Version / JDK / URL guard | `tiko-archetype/.../SiteInSyncTest`: BOM version = README, JDK list = CI `build` matrix = README badge, no root-relative URLs |
-| Markers the tests read | `<!-- sync:order-service -->`, `sync:payment-gateway`, `sync:compile-error`, `sync:bom-version`, `sync:jdks` (×2, hero and install). Never delete or rename one. |
+| Markers the tests read | `<!-- sync:order-service -->`, `sync:payment-gateway`, `sync:compile-error`, `sync:bom-version`, `sync:gradle-install`, `sync:agent-prompt`, `sync:jdks` (×2, hero and install). Never delete or rename one. |
 
 ## 1. Editing page content
 
@@ -93,7 +93,7 @@ Check first:
 
 ## 3. After a release
 
-Follow `tiko-release` Step 6: it bumps `site/index.html`'s `sync:bom-version` with the README. Then run section 5's deploy check.
+Follow `tiko-release` Step 6: it bumps `site/index.html`'s `sync:bom-version` and `sync:gradle-install` with the README. Then run section 5's deploy check.
 
 ## 4. Verify before the PR
 
