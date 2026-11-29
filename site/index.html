@@ -46,6 +46,14 @@
             <a class="button secondary" href="https://github.com/tomas-samek/tiko-di">GitHub</a>
             <a href="https://central.sonatype.com/artifact/io.github.tomas-samek/tiko-bom"><img class="badge" src="https://img.shields.io/maven-central/v/io.github.tomas-samek/tiko-bom?label=Maven%20Central&amp;color=0e7490" alt="Latest version on Maven Central"></a>
           </div>
+          <div class="lang-choice">
+            <span aria-hidden="true">Code on this page in</span>
+            <fieldset class="lang-tabs">
+              <legend class="visually-hidden">Code on this page in</legend>
+              <label for="lang-java"><input type="radio" name="lang" id="lang-java" value="java" checked> Java</label>
+              <label for="lang-kotlin"><input type="radio" name="lang" id="lang-kotlin" value="kotlin"> Kotlin</label>
+            </fieldset>
+          </div>
         </div>
         <svg class="hero-graph" viewBox="0 0 110 96" role="img" aria-label="Wiring graph: a Service depends on a Repo, a Bus and a Pool; a dashed red edge marks a dependency the compiler cannot resolve">
           <line class="graph-edge" x1="20" y1="18" x2="58" y2="48" stroke-width="1.5"/>
@@ -94,7 +102,11 @@
   <div class="wrap">
     <p class="label">30-second taste</p>
     <h2>Plain classes, constructor injection</h2>
-    <p class="lede">The annotation processor validates all dependencies at compile time and generates the wiring code — plain Java you can read and step through. No reflection, no classpath scanning in your wiring.</p>
+    <p class="lede">The annotation processor (run by <code>javac</code>, or by KSP2 for Kotlin) validates all dependencies at compile time and generates the wiring code — plain Java you can read and step through. No reflection, no classpath scanning in your wiring.</p>
+    <div class="lang-switch">
+      <div class="lang-tabs" aria-hidden="true"><label for="lang-java">Java</label><label for="lang-kotlin">Kotlin</label></div>
+      <div class="lang-pane" data-lang="java">
+        <h3 class="pane-title">Java</h3>
 <pre><code><span class="a">@Component</span>(scope = Scope.SINGLETON)
 <span class="k">public class</span> UserRepository {
     <span class="k">public</span> User findById(String id) { <span class="c">/* ... */</span> <span class="k">return null</span>; }
@@ -113,6 +125,26 @@
 <span class="k">try</span> (Container container = Tiko.create()) {
     UserService service = container.get(UserService.<span class="k">class</span>);
 }</code></pre>
+      </div>
+      <div class="lang-pane" data-lang="kotlin">
+        <h3 class="pane-title">Kotlin</h3>
+      <p class="note">From <a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples-gradle/kotlin-ktor-exposed">tiko-examples-gradle/kotlin-ktor-exposed</a> (<code>TicketService.kt</code>, <code>Main.kt</code>), trimmed. Tiko injects the primary constructor; <code>@Inject</code> is optional.</p>
+<pre><code><span class="a">@Component</span>(scope = Scope.SINGLETON)
+<span class="k">class</span> TicketService(
+    <span class="k">private val</span> repository: TicketRepository,
+    <span class="k">private val</span> events: EventBus,
+    <span class="k">private val</span> requestId: RequestId,
+) {
+    <span class="k">fun</span> find(id: String): Ticket? = repository.find(id)
+    <span class="c">// ...</span>
+}
+
+Tiko.create(ConfigSources.classpath(<span class="s">"application.yaml"</span>)).use { container -&gt;
+    <span class="k">val</span> tickets = container.get(TicketService::<span class="k">class</span>.java)
+    <span class="c">// ...</span>
+}</code></pre>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -159,7 +191,12 @@
   <div class="wrap">
     <p class="label">Plug in any library</p>
     <h2>Tiko owns the seam, never the library</h2>
-    <p class="lede">A <code>@Produces</code> method hands the container a real HikariCP pool; your repository takes a plain <code>javax.sql.DataSource</code>. Nothing is wrapped — you call the driver directly. From <a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples/15_quickstart">tiko-examples/15_quickstart</a>.</p>
+    <p class="lede">A <code>@Produces</code> method hands the container a real HikariCP pool, and your repository takes what it needs as a plain constructor parameter. Nothing is wrapped — you call the driver directly.</p>
+    <div class="lang-switch">
+      <div class="lang-tabs" aria-hidden="true"><label for="lang-java">Java</label><label for="lang-kotlin">Kotlin</label></div>
+      <div class="lang-pane" data-lang="java">
+        <h3 class="pane-title">Java</h3>
+      <p class="note">From <a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples/15_quickstart">tiko-examples/15_quickstart</a>: the repository takes a plain <code>javax.sql.DataSource</code>.</p>
     <div class="panels">
       <div class="panel">
         <p class="panel-title">DataSourceFactory.java</p>
@@ -200,6 +237,47 @@
 }</code></pre>
       </div>
     </div>
+      </div>
+      <div class="lang-pane" data-lang="kotlin">
+        <h3 class="pane-title">Kotlin</h3>
+      <p class="note">From <a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples-gradle/kotlin-ktor-exposed">tiko-examples-gradle/kotlin-ktor-exposed</a>, trimmed: an Exposed <code>Database</code> on the pool, and a repository that takes it.</p>
+    <div class="panels">
+      <div class="panel">
+        <p class="panel-title">Persistence.kt</p>
+<pre><code><span class="a">@Component</span>(scope = Scope.SINGLETON)
+<span class="k">class</span> Persistence(<span class="k">private val</span> config: DbConfig) {
+
+    <span class="a">@Produces</span>(scope = Scope.SINGLETON)
+    <span class="k">fun</span> dataSource(): DataSource =
+        HikariDataSource(
+            HikariConfig().apply {
+                jdbcUrl = config.url
+                username = config.user
+                password = config.password
+                maximumPoolSize = config.poolSize
+            },
+        )
+
+    <span class="a">@Produces</span>(scope = Scope.SINGLETON)
+    <span class="k">fun</span> database(dataSource: DataSource): Database = Database.connect(dataSource)
+}</code></pre>
+      </div>
+      <div class="panel">
+        <p class="panel-title">TicketRepository.kt</p>
+<pre><code><span class="a">@Component</span>(scope = Scope.SINGLETON)
+<span class="k">class</span> ExposedTicketRepository(<span class="k">private val</span> db: Database) : TicketRepository {
+
+    <span class="k">override fun</span> find(id: String): Ticket? =
+        transaction(db) {
+            TicketTable.selectAll().where { TicketTable.id eq id }.singleOrNull()?.toTicket()
+        }
+
+    <span class="c">// save(), all(), and the schema in @PostConstruct ...</span>
+}</code></pre>
+      </div>
+    </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -207,7 +285,12 @@
   <div class="wrap">
     <p class="label">Events chain</p>
     <h2>A handler's return value is the next event</h2>
-    <p class="lede"><code>@EventTrigger</code> publishes what the handler returns; a guard decides whether the chain continues. Routing is by payload type, checked at compile time. From <a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples/03_events">tiko-examples/03_events</a> (logging trimmed).</p>
+    <p class="lede"><code>@EventTrigger</code> publishes what the handler returns; a guard decides whether the chain continues. Routing is by payload type, checked at compile time.</p>
+    <div class="lang-switch">
+      <div class="lang-tabs" aria-hidden="true"><label for="lang-java">Java</label><label for="lang-kotlin">Kotlin</label></div>
+      <div class="lang-pane" data-lang="java">
+        <h3 class="pane-title">Java</h3>
+      <p class="note">From <a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples/03_events">tiko-examples/03_events</a> (logging trimmed).</p>
 <pre><code><span class="a">@Component</span>(scope = Scope.SINGLETON)
 <span class="k">public class</span> OrderWorkflow {
 
@@ -224,6 +307,29 @@
         <span class="k">return new</span> OrderShipped(event.orderId(), event.customer(), event.total());
     }
 }</code></pre>
+      </div>
+      <div class="lang-pane" data-lang="kotlin">
+        <h3 class="pane-title">Kotlin</h3>
+      <p class="note">From <a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples-gradle/kotlin-quickstart">tiko-examples-gradle/kotlin-quickstart</a>.</p>
+<pre><code><span class="a">@Component</span>(scope = Scope.SINGLETON)
+<span class="k">internal class</span> OrderWorkflow
+    <span class="a">@Inject</span>
+    <span class="k">constructor</span>(<span class="k">private val</span> auditor: Auditor) {
+
+        <span class="a">@EventHandler</span>
+        <span class="a">@EventTrigger</span>(eventName = <span class="s">"OrderValidated"</span>)
+        <span class="k">fun</span> onPlaced(event: OrderPlaced): OrderValidated {
+            auditor.audit(event)
+            <span class="k">return</span> OrderValidated(event.orderId)
+        }
+
+        <span class="a">@EventHandler</span>
+        <span class="k">fun</span> onValidated(event: OrderValidated) {
+            auditor.audit(event)
+        }
+    }</code></pre>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -231,7 +337,7 @@
   <div class="wrap">
     <p class="label">Under the hood</p>
     <h2>Generated code you can step through</h2>
-    <p class="lede">For the 30-second taste above, the processor emits a factory like this (excerpt). It's ordinary Java — set a breakpoint in it.</p>
+    <p class="lede">For the Java taste above, the processor emits a factory like this (excerpt). It's ordinary Java — set a breakpoint in it. Kotlin gets the same: KSP2 runs the processor, and the generated container is Java.</p>
 <pre><code><span class="a">@Generated</span>(<span class="s">"io.tiko.processor.generator.ComponentFactoryGenerator"</span>)
 <span class="k">public final class</span> UserServiceFactory_3f9a1c2e {
   <span class="c">// ...</span>
@@ -273,11 +379,7 @@
     <h2>Run your first Tiko project</h2>
     <p class="lede">Pick a language. Java projects build with Maven, Kotlin projects with Gradle and KSP2: the same artifacts from Maven Central, the same compile-time checks, and the generated wiring is plain Java either way. Supported JDKs: every Java LTS from 21, plus every GA since the latest LTS — today <!-- sync:jdks -->21 · 25 · 26 · 27<!-- /sync:jdks -->.</p>
     <div class="lang-switch">
-      <fieldset class="lang-tabs">
-        <legend class="visually-hidden">Language</legend>
-        <label><input type="radio" name="lang" value="java" checked> Java <span>Maven</span></label>
-        <label><input type="radio" name="lang" value="kotlin"> Kotlin <span>Gradle + KSP</span></label>
-      </fieldset>
+      <div class="lang-tabs" aria-hidden="true"><label for="lang-java">Java <span>Maven</span></label><label for="lang-kotlin">Kotlin <span>Gradle + KSP</span></label></div>
 
       <div class="lang-pane" data-lang="java">
         <h3 class="pane-title">Java · Maven</h3>
