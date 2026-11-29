@@ -11,16 +11,28 @@ document.getElementById('f').addEventListener('load', () => {
   const d = document.getElementById('f').contentDocument;
   const w = d.defaultView;
   const left = sel => Math.round(d.querySelector(sel).getBoundingClientRect().left);
+  // Every .lang-switch shows exactly one pane, the one of the language checked in the hero.
+  const shown = () => [...d.querySelectorAll('.lang-switch')].map((s) =>
+    [...s.querySelectorAll(':scope > .lang-pane')].filter((p) => w.getComputedStyle(p).display !== 'none').map((p) => p.dataset.lang).join());
+  const javaShown = shown();
+  const y = w.scrollY;
+  d.querySelector('#install .lang-tabs label[for="lang-kotlin"]').click();
+  const kotlinShown = shown();
+  const clickKeptScroll = w.scrollY === y;
+  d.getElementById('lang-java').click();
   const r = {
     pageOverflow: d.documentElement.scrollWidth > w.innerWidth,
     installRendersXml: [...d.querySelectorAll('#install pre')].some((p) => p.textContent.includes('<dependencyManagement>')),
     h1Count: d.querySelectorAll('h1').length,
+    langSwitches: javaShown.length,
+    langFollowsHero: javaShown.length >= 4 && javaShown.every((l) => l === 'java') && kotlinShown.every((l) => l === 'kotlin'),
+    clickKeptScroll,
     brandLeft: left('.brand'),
     footerLeft: left('.footer-links'),
     colorScheme: w.getComputedStyle(d.documentElement).colorScheme,
     darkScheme: w.matchMedia('(prefers-color-scheme: dark)').matches
   };
-  r.ok = !r.pageOverflow && r.installRendersXml && r.h1Count === 1
+  r.ok = !r.pageOverflow && r.installRendersXml && r.h1Count === 1 && r.langFollowsHero && r.clickKeptScroll
       && r.brandLeft >= 16 && r.footerLeft >= 16 && r.colorScheme === 'light dark';
   document.getElementById('out').textContent = JSON.stringify(r);
 });
