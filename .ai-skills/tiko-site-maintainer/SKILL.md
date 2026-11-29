@@ -62,7 +62,7 @@ Authority: `docs/orchestrator-vocabulary.md` (banned vocabulary and spirit claus
   - token colours `.a` (annotation), `.k` (keyword), `.s` (string), `.c` (comment);
   - section parts `.label`, `.lede`, `.note`;
   - layout `.panels` / `.panel`, `.cards` / `.card`.
-- **Java | Kotlin content goes in the Get started switch** (`.lang-switch`): one `.lang-pane` per language, each with a `.pane-title` heading. It is CSS only (a radio group plus `:has()`); without `:has()` both panes show, one after the other. The README mirrors it between `<!-- lang:java -->` / `<!-- lang:kotlin -->` markers, which tomas-samek.github.io turns into the same switch on `/projects/tiko-di/`.
+- **Java | Kotlin content goes in the Get started switch** (`.lang-switch`): one `.lang-pane` per language, each with a `.pane-title` heading. It is CSS only (a radio group plus `:has()`); without `:has()` both panes show, one after the other. The README's `## Get started` shows the same two paths one after the other, as `### Java · Maven` and `### Kotlin · Gradle + KSP`.
 - **Keep sections alternating** `plain-bg` / `grid-bg`.
 - **New colours** need a light and a dark token in `:root` and in the dark-mode block, and must reach ≥ 4.5:1 contrast on their backgrounds.
 

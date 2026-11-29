@@ -71,7 +71,6 @@ The annotation processor validates all dependencies at compile-time and generate
 
 Pick your language. Java projects build with Maven, Kotlin projects with Gradle and KSP2: the same artifacts from Maven Central, the same compile-time checks, and the generated wiring is plain Java either way. Each path starts a runnable project in two commands, or adds Tiko to a build you already have.
 
-<!-- lang:java -->
 ### Java · Maven
 
 **Start a new project** from the archetype. It writes a runnable project: a `Main`, one `@Component`, and context files for coding agents. The annotation processor runs in `compile`, so a dependency it can't resolve fails there, not at startup.
@@ -142,9 +141,7 @@ mvn compile exec:java   # prints: Hello, world!
 The `tiko-bom` import is the single place the version lives; `maven-compiler-plugin` ≥ 3.12.0 resolves the `annotationProcessorPaths` version from it too (3.13.0 pinned above for JDK 23+ — see the note below). The BOM also manages the optional `tiko-kafka` / `tiko-mcp` / `tiko-test` modules.
 
 > **On JDK 23+?** `javac` no longer runs annotation processing implicitly — the snippet above is already correct (it requires `maven-compiler-plugin` ≥ 3.13.0). For Gradle on Java, plain `javac`, and the legacy `<proc>full</proc>` opt-in, see [docs/jdk-23-setup.md](./docs/jdk-23-setup.md).
-<!-- /lang:java -->
 
-<!-- lang:kotlin -->
 ### Kotlin · Gradle + KSP
 
 **Start a new project** from the [`tiko-kotlin-starter`](https://github.com/tomas-samek/tiko-kotlin-starter) template: one `@Component`, a `main` that boots the container, a `@TikoTest`, and context files for coding agents. On GitHub, click **Use this template**, or use the GitHub CLI:
@@ -177,7 +174,6 @@ dependencies {
 ```
 
 Construct rules, nullability rules, and coroutines (`tiko-coroutines`: a unit of work across suspension, `suspend` event handlers and Kafka bridges) are in [`reference/kotlin.md`](./.ai-skills/tiko-build/reference/kotlin.md).
-<!-- /lang:kotlin -->
 
 Both projects ship with AI-context files for the major coding agents — `CLAUDE.md` (canonical), `AGENTS.md`, `.cursor/rules/tiko.md`, `.github/copilot-instructions.md`, `.junie/guidelines.md`, `.mcp.json`, and `.ai-skills/tiko-build/SKILL.md` (the orchestrator-model skill — decision tree + `@Produces` cookbook + anti-pattern redirects). Each tool-specific file points at the canonical sources, so edit one file when conventions change.
 

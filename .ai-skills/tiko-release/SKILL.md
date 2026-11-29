@@ -372,23 +372,13 @@ Update, in the same PR:
 - `comparisons/README.md` "What Tiko's `create()` pays for": when the `tiko-architect` gate found
   ARCH-22 over the threshold, the costs it accounted for, under this release.
 
-### After the pin PR merges — check the two pages that show the install snippet
+### After the pin PR merges — check the project page
 
-- **Project page**, `https://tomas-samek.github.io/tiko-di/`: deploys from
-  `site/` on a push to `main` that touches `site/**` (`pages.yml`). Confirm
-  the run for the merge commit succeeded and the page shows `<X.Y.Z>`.
-- **The owner's portfolio page**, `https://tomas-samek.github.io/projects/tiko-di/`:
-  lives in another repository (`tomas-samek/tomas-samek.github.io`) and
-  renders this README when that site builds — on a push there, or once a
-  night. A merge here does not rebuild it, so it keeps the prior version
-  until the next night (`0.7.0`: its Installation section still said
-  `0.6.0` hours after the pin PR merged). Rebuild it and check:
-
-```bash
-gh workflow run deploy.yml -R tomas-samek/tomas-samek.github.io --ref main
-# once that run finishes — expect 0:
-curl -s https://tomas-samek.github.io/projects/tiko-di/ | grep -c "<prior X.Y.Z>"
-```
+**Project page**, `https://tomas-samek.github.io/tiko-di/`: deploys from `site/` on a push to
+`main` that touches `site/**` (`pages.yml`). Confirm the run for the merge commit succeeded and
+the page shows `<X.Y.Z>`. It is the only page outside GitHub that shows the install snippet: the
+owner's portfolio (`tomas-samek/tomas-samek.github.io`) links its Tiko card here, and its old
+`/projects/tiko-di/` URL only redirects here, so there is no second copy to rebuild.
 
 ### Update the Kotlin starter (`tomas-samek/tiko-kotlin-starter`)
 
