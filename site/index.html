@@ -243,26 +243,26 @@
 }</code></pre>
 
     <h3 style="margin-top:40px">Measured cold start</h3>
-    <p class="note">The same four-singleton, two-module workload in eight setups. Median of 10 cold JVM invocations, default JVM and GC, Java 21, on a development laptop. These numbers move on different hardware — re-run locally before drawing conclusions. <code>total_ns</code> sums create + first gets + close.</p>
+    <p class="note">The same four-singleton, two-module workload in eight setups. Median of 20 cold JVM invocations, default JVM and GC, Java 21, on a development laptop, Tiko 0.8.0. These numbers move on different hardware — re-run locally before drawing conclusions. <code>total_ns</code> sums create + first gets + close.</p>
     <div class="table-scroll">
       <table>
         <thead>
           <tr><th>Setup</th><th class="num">Wall-clock (ms)</th><th class="num"><code>total_ns</code> (ms)</th><th>Style</th></tr>
         </thead>
         <tbody>
-          <tr><td>jvm baseline (<code>java -version</code>)</td><td class="num">104</td><td class="num">—</td><td>—</td></tr>
-          <tr><td>plain (no DI)</td><td class="num">172</td><td class="num">36</td><td>floor reference</td></tr>
-          <tr><td>dagger</td><td class="num">186</td><td class="num">44</td><td>compile-time, lazy</td></tr>
-          <tr class="tiko"><td>tiko</td><td class="num">202</td><td class="num">61</td><td>compile-time, lazy</td></tr>
-          <tr><td>avaje</td><td class="num">228</td><td class="num">105</td><td>compile-time, eager</td></tr>
-          <tr><td>hk2</td><td class="num">307</td><td class="num">159</td><td>runtime, reflection, lazy</td></tr>
-          <tr><td>guice</td><td class="num">373</td><td class="num">230</td><td>runtime, reflection, lazy</td></tr>
-          <tr><td>micronaut (inject-only)</td><td class="num">459</td><td class="num">308</td><td>compile-time, eager + AOP</td></tr>
-          <tr><td>spring</td><td class="num">529</td><td class="num">368</td><td>runtime, reflection, eager</td></tr>
+          <tr><td>jvm baseline (<code>java -version</code>)</td><td class="num">63</td><td class="num">—</td><td>—</td></tr>
+          <tr><td>plain (no DI)</td><td class="num">133</td><td class="num">35</td><td>floor reference</td></tr>
+          <tr><td>dagger</td><td class="num">141</td><td class="num">39</td><td>compile-time, lazy</td></tr>
+          <tr class="tiko"><td>tiko</td><td class="num">172</td><td class="num">76</td><td>compile-time, lazy</td></tr>
+          <tr><td>avaje</td><td class="num">171</td><td class="num">95</td><td>compile-time, eager</td></tr>
+          <tr><td>hk2</td><td class="num">227</td><td class="num">133</td><td>runtime, reflection, lazy</td></tr>
+          <tr><td>guice</td><td class="num">298</td><td class="num">199</td><td>runtime, reflection, lazy</td></tr>
+          <tr><td>spring</td><td class="num">363</td><td class="num">266</td><td>runtime, reflection, eager</td></tr>
+          <tr><td>micronaut (inject-only)</td><td class="num">388</td><td class="num">285</td><td>compile-time, eager + AOP</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">The honest reading: the dominant axis is <strong>lazy vs eager init</strong>, not "compile-time vs runtime." Four clusters emerge — lean compile-time-lazy (plain, Dagger, Tiko at 36–61 ms <code>total_ns</code>), compile-time-eager (Avaje at 105 ms), runtime-reflection-lazy (HK2, Guice at 159–230 ms), and eager-with-overhead (Micronaut, Spring at 308–368 ms). Within each laziness class the compile-time framework is cheaper (Tiko &lt; Guice; Avaje &lt; Spring), but Avaje (compile-time + eager) is slower than HK2 and Guice (runtime + lazy) — eagerness costs more than reflection saves at this scale.</p>
+    <p class="note">The honest reading: two axes. <strong>Compile-time vs runtime</strong> sets the scale — Dagger, Tiko and Avaje (39–95 ms <code>total_ns</code>) all come in below the runtime-reflection frameworks HK2, Guice and Spring (133–266 ms). Micronaut is the exception: its wiring is generated, but its bean definitions are service-loaded, built eagerly and wrapped in AOP infrastructure at run time (285 ms). <strong>Lazy vs eager</strong> matters inside each class: Avaje (eager) pays about 55 ms over Dagger (lazy), Spring (eager) about 67 ms over Guice (lazy). Tiko is lazy like Dagger; its <code>create()</code> takes 53 ms against Dagger's 12 for module discovery and the runtime parts it starts. On wall-clock, Tiko and Avaje tie.</p>
     <p class="note">Methodology, per-phase tables and reproduction: <a href="https://github.com/tomas-samek/tiko-di/blob/main/comparisons/README.md">comparisons/README.md</a>.</p>
   </div>
 </section>
