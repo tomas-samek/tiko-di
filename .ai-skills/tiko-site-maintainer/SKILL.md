@@ -64,7 +64,7 @@ Authority: `docs/orchestrator-vocabulary.md` (banned vocabulary and spirit claus
   - layout `.panels` / `.panel`, `.cards` / `.card`.
 - **Java | Kotlin content goes in a `.lang-switch`**: the code samples and Get started.
   - Each switch has one `.lang-pane` per language, each with a `.pane-title` heading, and an `aria-hidden` `.lang-tabs` bar of `<label for="lang-java">` / `<label for="lang-kotlin">`.
-  - The choice itself is the one radio pair in the hero (`.lang-choice`, `#lang-java` / `#lang-kotlin`). Every switch follows it, so one click switches the whole page.
+  - The choice itself is the one radio pair (`#lang-java` / `#lang-kotlin`) in the first switch, the 30-second taste; its tab bar is a `fieldset`, not a copy. Every switch follows it, so one click switches the whole page. Keep it in the first switch on the page.
   - It is CSS only (`:root:has(#lang-kotlin:checked)`); without `:has()` every pane shows, one after the other.
   - The Kotlin pane follows the truth rules like any sample: quote a file under `tiko-examples-gradle/` and name it in the pane's `.note`.
   - A sample with no Kotlin source yet (the compile-error demo, the generated factory) stays Java only, outside a switch.
@@ -114,7 +114,7 @@ grep -oE 'href="https?://[^"]+"' site/index.html | sed -E 's/^href="|"$//g' | so
 `check-site.sh` reports, for each colour scheme:
 - `pageOverflow` must be false (no sideways scroll at 375 px);
 - the install XML renders literally;
-- every `.lang-switch` shows only the pane of the language checked in the hero, and a click on a section's tab doesn't scroll the page;
+- every `.lang-switch` shows only the pane of the checked language, and a click on a section's tab doesn't scroll the page;
 - exactly one `h1`;
 - 16 px side gutters;
 - `color-scheme: light dark`.

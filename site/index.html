@@ -46,14 +46,6 @@
             <a class="button secondary" href="https://github.com/tomas-samek/tiko-di">GitHub</a>
             <a href="https://central.sonatype.com/artifact/io.github.tomas-samek/tiko-bom"><img class="badge" src="https://img.shields.io/maven-central/v/io.github.tomas-samek/tiko-bom?label=Maven%20Central&amp;color=0e7490" alt="Latest version on Maven Central"></a>
           </div>
-          <div class="lang-choice">
-            <span aria-hidden="true">Code on this page in</span>
-            <fieldset class="lang-tabs">
-              <legend class="visually-hidden">Code on this page in</legend>
-              <label for="lang-java"><input type="radio" name="lang" id="lang-java" value="java" checked> Java</label>
-              <label for="lang-kotlin"><input type="radio" name="lang" id="lang-kotlin" value="kotlin"> Kotlin</label>
-            </fieldset>
-          </div>
         </div>
         <svg class="hero-graph" viewBox="0 0 110 96" role="img" aria-label="Wiring graph: a Service depends on a Repo, a Bus and a Pool; a dashed red edge marks a dependency the compiler cannot resolve">
           <line class="graph-edge" x1="20" y1="18" x2="58" y2="48" stroke-width="1.5"/>
@@ -104,7 +96,11 @@
     <h2>Plain classes, constructor injection</h2>
     <p class="lede">The annotation processor (run by <code>javac</code>, or by KSP2 for Kotlin) validates all dependencies at compile time and generates the wiring code — plain Java you can read and step through. No reflection, no classpath scanning in your wiring.</p>
     <div class="lang-switch">
-      <div class="lang-tabs" aria-hidden="true"><label for="lang-java">Java</label><label for="lang-kotlin">Kotlin</label></div>
+      <fieldset class="lang-tabs">
+        <legend class="visually-hidden">Language of the code on this page</legend>
+        <label for="lang-java"><input type="radio" name="lang" id="lang-java" value="java" checked> Java</label>
+        <label for="lang-kotlin"><input type="radio" name="lang" id="lang-kotlin" value="kotlin"> Kotlin</label>
+      </fieldset>
       <div class="lang-pane" data-lang="java">
         <h3 class="pane-title">Java</h3>
 <pre><code><span class="a">@Component</span>(scope = Scope.SINGLETON)
