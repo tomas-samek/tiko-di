@@ -9,7 +9,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -32,10 +34,15 @@ class SiteInSyncTest {
     private static final Path STYLESHEET = Path.of("..", "site", "style.css");
     private static final Path README = Path.of("..", "README.md");
     private static final Path CI_WORKFLOW = Path.of("..", ".github", "workflows", "maven.yml");
+    private static final Path KOTLIN_STARTER_BUILD =
+            Path.of("..", "tiko-examples-gradle", "kotlin-starter", "build.gradle.kts");
 
     private static final Pattern README_BOM_VERSION =
             Pattern.compile("<artifactId>tiko-bom</artifactId>\\s*<version>([^<]+)</version>");
     private static final Pattern README_JAVA_BADGE = Pattern.compile("img\\.shields\\.io/badge/Java-([^-]+)-");
+    private static final Pattern TIKO_COORDINATE = Pattern.compile("io\\.github\\.tomas-samek:[\\w-]+:([\\w.-]+)");
+    private static final Pattern GRADLE_PLUGIN =
+            Pattern.compile("(kotlin\\(\"[^\"]+\"\\)|id\\(\"[^\"]+\"\\)) version \"([^\"]+)\"");
 
     private static final Pattern ARTIFACT_ID = Pattern.compile("<artifactId>([^<]+)</artifactId>");
 
@@ -95,6 +102,40 @@ class SiteInSyncTest {
                 .isEqualTo(artifactIds(readmeInstallSnippet(Files.readString(README))));
     }
 
+    static Stream<Arguments> gradleSnippets() throws IOException {
+        return Stream.of(
+                Arguments.of("README.md Gradle + KSP snippet", readmeBlock(Files.readString(README), "kotlin")),
+                Arguments.of(
+                        "site/index.html Gradle + KSP snippet",
+                        SitePage.section(Files.readString(PAGE), "gradle-install")));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("gradleSnippets")
+    void gradleSnippetNamesTheReadmeBomVersion(String where, String snippet) throws IOException {
+        var versions = allGroups(TIKO_COORDINATE, snippet, 1);
+
+        assertThat(versions)
+                .as(
+                        "%s names a different Tiko version than README.md's tiko-bom snippet. Bump both on release"
+                                + " (tiko-release skill, Step 6).",
+                        where)
+                .isNotEmpty()
+                .containsOnly(firstGroup(README_BOM_VERSION, Files.readString(README)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("gradleSnippets")
+    void gradleSnippetUsesTheKotlinStarterPluginVersions(String where, String snippet) throws IOException {
+        assertThat(pluginVersions(snippet))
+                .as(
+                        "%s names different Kotlin or KSP plugin versions than"
+                                + " tiko-examples-gradle/kotlin-starter/build.gradle.kts, which CI builds.",
+                        where)
+                .isNotEmpty()
+                .isEqualTo(pluginVersions(Files.readString(KOTLIN_STARTER_BUILD)));
+    }
+
     @Test
     void pageUsesNoRootRelativeUrls() throws IOException {
         assertThat(SiteChecks.rootRelativeReferences(Files.readString(PAGE), Files.readString(STYLESHEET)))
@@ -132,13 +173,38 @@ class SiteInSyncTest {
 
     /** The first {@code ```xml} block after README's {@code ## Installation} heading. */
     private static String readmeInstallSnippet(String readme) {
+        return readmeBlock(readme, "xml");
+    }
+
+    /** The first fenced block in {@code language} after README's {@code ## Installation} heading. */
+    private static String readmeBlock(String readme, String language) {
+        var fence = "```" + language;
         var heading = readme.indexOf("## Installation");
-        var open = heading < 0 ? -1 : readme.indexOf("```xml", heading);
-        var close = open < 0 ? -1 : readme.indexOf("```", open + "```xml".length());
+        var open = heading < 0 ? -1 : readme.indexOf(fence, heading);
+        var close = open < 0 ? -1 : readme.indexOf("```", open + fence.length());
         if (close < 0) {
-            throw new IllegalStateException("No ```xml block under '## Installation' in README.md");
+            throw new IllegalStateException("No " + fence + " block under '## Installation' in README.md");
         }
         return readme.substring(open, close);
+    }
+
+    /** Each {@code kotlin("…")} or {@code id("…")} plugin of a Gradle build, with the version it names. */
+    private static Map<String, String> pluginVersions(String build) {
+        var matcher = GRADLE_PLUGIN.matcher(build);
+        var versions = new LinkedHashMap<String, String>();
+        while (matcher.find()) {
+            versions.put(matcher.group(1), matcher.group(2));
+        }
+        return versions;
+    }
+
+    private static List<String> allGroups(Pattern pattern, String text, int group) {
+        var matcher = pattern.matcher(text);
+        var found = new ArrayList<String>();
+        while (matcher.find()) {
+            found.add(matcher.group(group));
+        }
+        return found;
     }
 
     private static List<String> artifactIds(String xml) {

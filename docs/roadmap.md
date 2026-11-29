@@ -151,11 +151,9 @@ After 0.3.0 the work is planned per release. Each release's notes are on the [re
 | 0.5.0 | 2026-08-15 | Async handlers own their unit of work; Kafka ingest error decisions | [0.5.0](https://github.com/tomas-samek/tiko-di/milestone/15) |
 | 0.6.0 | 2026-10-11 | The hardening release: security hardening and the config pipeline | [0.6.0](https://github.com/tomas-samek/tiko-di/milestone/16) |
 | 0.7.0 | 2026-11-16 | Kotlin on Gradle and KSP2, `tiko-test` on KSP, and the whole-repository review | [0.7.0](https://github.com/tomas-samek/tiko-di/milestone/17), [Kotlin K1](https://github.com/tomas-samek/tiko-di/milestone/18), [Kotlin K1.5](https://github.com/tomas-samek/tiko-di/milestone/19) |
+| 0.8.0 | 2026-11-29 | Kotlin coroutines: a unit of work across suspension (`tiko-coroutines`), `suspend` event handlers and Kafka bridges, the Ktor cookbook, the Kotlin starter | [0.8.0](https://github.com/tomas-samek/tiko-di/milestone/21), [Kotlin K2](https://github.com/tomas-samek/tiko-di/milestone/20) |
 
 ## Planned
-
-- **0.8.0** — [milestone](https://github.com/tomas-samek/tiko-di/milestone/21), due 2026-12-30. Ships together with Kotlin K2.
-- **Kotlin K2 — coroutines** — [milestone](https://github.com/tomas-samek/tiko-di/milestone/20), due 2026-12-30. Units of work carried in the coroutine context, suspend event handlers, a Ktor cookbook + example, suspend Kafka bridges.
 
 ### Further transports (unscheduled)
 

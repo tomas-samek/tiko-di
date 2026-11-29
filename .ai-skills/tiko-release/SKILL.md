@@ -309,6 +309,11 @@ Spots to bump to `<X.Y.Z>`:
   re-add one.
 - `README.md` — `-DarchetypeVersion=<ver>` in the archetype scaffold
   command.
+- `README.md` — the four `io.github.tomas-samek:tiko-*:<ver>` coordinates in the
+  `### Gradle + KSP (Kotlin)` snippet.
+- The agent prompt between the `<!-- sync:agent-prompt -->` markers, in `README.md`,
+  `docs/getting-started.md` and `site/index.html`: the two `<ver>` it names.
+  `AgentPromptInSyncTest` fails the build if a copy differs or names another version.
 - `docs/jdk-23-setup.md` — the Maven `<version>`, the three Gradle
   coordinates, and the `V=<ver>` line of the plain-`javac` recipe (still
   explicit pins, not BOM-managed). The SnakeYAML and JavaPoet jar names in
@@ -318,8 +323,9 @@ Spots to bump to `<X.Y.Z>`:
 - `docs/testing.md` — nothing to bump: its `tiko-test` snippet carries no
   version (BOM-managed). Don't re-add one.
 - `site/index.html` — the `tiko-bom` version between the
-  `<!-- sync:bom-version -->` markers in the Install snippet.
-  `SiteInSyncTest` fails the build if it disagrees with the README.
+  `<!-- sync:bom-version -->` markers in the Install snippet, and the four
+  coordinates between the `<!-- sync:gradle-install -->` markers.
+  `SiteInSyncTest` fails the build if either disagrees with the README's BOM version.
 - `comparisons/tiko/pom.xml` — `<tiko.version>`, the release the cold-start bench measures and
   the next `tiko-architect` gate (ARCH-22) compares against. `ExampleVersionsInSyncTest` fails
   the build if it disagrees with the README.
