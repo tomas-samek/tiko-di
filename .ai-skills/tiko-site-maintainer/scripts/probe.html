@@ -13,7 +13,7 @@ document.getElementById('f').addEventListener('load', () => {
   const left = sel => Math.round(d.querySelector(sel).getBoundingClientRect().left);
   const r = {
     pageOverflow: d.documentElement.scrollWidth > w.innerWidth,
-    installRendersXml: d.querySelector('#install pre').textContent.includes('<dependencyManagement>'),
+    installRendersXml: [...d.querySelectorAll('#install pre')].some((p) => p.textContent.includes('<dependencyManagement>')),
     h1Count: d.querySelectorAll('h1').length,
     brandLeft: left('.brand'),
     footerLeft: left('.footer-links'),

@@ -27,7 +27,7 @@ first. Build:
 
 ## 1. The project
 
-You need Java 21+ and Maven 3.8+. Start from the [README's installation section](../README.md#installation):
+You need Java 21+ and Maven 3.8+. Start from the [README's installation section](../README.md#get-started):
 - import the `tiko-bom` at the latest release;
 - add `tiko-api`, `tiko-runtime` and `tiko-config`;
 - put `tiko-processor` on the annotation-processor path.

@@ -16,7 +16,7 @@ For a runnable example, see [`tiko-examples/12_testing`](../tiko-examples/12_tes
 </dependency>
 ```
 
-The version comes from the `tiko-bom` import shown in the [README installation section](../README.md#installation), which manages `tiko-test` with the other modules.
+The version comes from the `tiko-bom` import shown in the [README installation section](../README.md#get-started), which manages `tiko-test` with the other modules.
 
 ## Classpath layout
 

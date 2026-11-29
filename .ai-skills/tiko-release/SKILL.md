@@ -302,7 +302,7 @@ downloadable yet.
 Spots to bump to `<X.Y.Z>`:
 
 - `README.md` — the `**Status: <ver> on Maven Central.**` line.
-- `README.md` — the `tiko-bom` `<version>` in the `## Installation`
+- `README.md` — the `tiko-bom` `<version>` in the `## Get started`
   BOM-import snippet. This is now the **single** place the module and
   annotation-processor versions resolve from (`#316`), so the dep blocks
   and the `annotationProcessorPaths` path carry no version — don't
@@ -310,7 +310,7 @@ Spots to bump to `<X.Y.Z>`:
 - `README.md` — `-DarchetypeVersion=<ver>` in the archetype scaffold
   command.
 - `README.md` — the four `io.github.tomas-samek:tiko-*:<ver>` coordinates in the
-  `### Gradle + KSP (Kotlin)` snippet.
+  `### Kotlin · Gradle + KSP` snippet.
 - The agent prompt between the `<!-- sync:agent-prompt -->` markers, in `README.md`,
   `docs/getting-started.md` and `site/index.html`: the two `<ver>` it names.
   `AgentPromptInSyncTest` fails the build if a copy differs or names another version.
@@ -323,9 +323,10 @@ Spots to bump to `<X.Y.Z>`:
 - `docs/testing.md` — nothing to bump: its `tiko-test` snippet carries no
   version (BOM-managed). Don't re-add one.
 - `site/index.html` — the `tiko-bom` version between the
-  `<!-- sync:bom-version -->` markers in the Install snippet, and the four
+  `<!-- sync:bom-version -->` markers in the Install snippet, the
+  `-DarchetypeVersion` between the `<!-- sync:archetype-version -->` markers, and the four
   coordinates between the `<!-- sync:gradle-install -->` markers.
-  `SiteInSyncTest` fails the build if either disagrees with the README's BOM version.
+  `SiteInSyncTest` fails the build if any of them disagrees with the README's BOM version.
 - `comparisons/tiko/pom.xml` — `<tiko.version>`, the release the cold-start bench measures and
   the next `tiko-architect` gate (ARCH-22) compares against. `ExampleVersionsInSyncTest` fails
   the build if it disagrees with the README.

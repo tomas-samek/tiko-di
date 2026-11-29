@@ -270,11 +270,37 @@
 <section id="install" class="plain-bg">
   <div class="wrap">
     <p class="label">Get started</p>
-    <h2>Install from Maven Central</h2>
-    <p class="lede">Java projects take Tiko with Maven, Kotlin projects with Gradle and KSP2: the same artifacts, the same compile-time checks, and the generated wiring is plain Java either way. Supported JDKs: every Java LTS from 21, plus every GA since the latest LTS — today <!-- sync:jdks -->21 · 25 · 26 · 27<!-- /sync:jdks -->.</p>
-    <div class="panels">
-      <div class="panel">
-        <h3>Maven (Java)</h3>
+    <h2>Run your first Tiko project</h2>
+    <p class="lede">Pick a language. Java projects build with Maven, Kotlin projects with Gradle and KSP2: the same artifacts from Maven Central, the same compile-time checks, and the generated wiring is plain Java either way. Supported JDKs: every Java LTS from 21, plus every GA since the latest LTS — today <!-- sync:jdks -->21 · 25 · 26 · 27<!-- /sync:jdks -->.</p>
+    <div class="lang-switch">
+      <fieldset class="lang-tabs">
+        <legend class="visually-hidden">Language</legend>
+        <label><input type="radio" name="lang" value="java" checked> Java <span>Maven</span></label>
+        <label><input type="radio" name="lang" value="kotlin"> Kotlin <span>Gradle + KSP</span></label>
+      </fieldset>
+
+      <div class="lang-pane" data-lang="java">
+        <h3 class="pane-title">Java · Maven</h3>
+        <ol class="steps">
+          <li>
+            <h4>Generate the project</h4>
+            <p class="note">The archetype writes a runnable project: a <code>Main</code>, one <code>@Component</code>, and context files for coding agents.</p>
+<pre><code>mvn archetype:generate \
+    -DarchetypeGroupId=io.github.tomas-samek \
+    -DarchetypeArtifactId=tiko-archetype \
+    -DarchetypeVersion=<!-- sync:archetype-version -->0.8.0<!-- /sync:archetype-version --> \
+    -DgroupId=com.example \
+    -DartifactId=my-app \
+    -DinteractiveMode=false</code></pre>
+          </li>
+          <li>
+            <h4>Build and run it</h4>
+            <p class="note">The annotation processor runs in <code>compile</code>, so a dependency it can't resolve fails here, not at startup.</p>
+<pre><code>cd my-app
+mvn compile exec:java   <span class="c"># prints: Hello, world!</span></code></pre>
+          </li>
+        </ol>
+        <h4>Adding Tiko to an existing Maven build</h4>
         <p class="note">Import the BOM once; the modules and the annotation processor take their version from it.</p>
 <pre><code><!-- sync:install -->&lt;dependencyManagement&gt;
     &lt;dependencies&gt;
@@ -322,10 +348,24 @@
     &lt;/plugins&gt;
 &lt;/build&gt;<!-- /sync:install --></code></pre>
         <p class="note">On JDK 23+, <code>javac</code> runs annotation processing only when asked — the snippet above already does (it needs <code>maven-compiler-plugin</code> ≥ 3.13.0). Gradle on Java and plain <code>javac</code>: <a href="https://github.com/tomas-samek/tiko-di/blob/main/docs/jdk-23-setup.md">jdk-23-setup.md</a>.</p>
-        <p class="note">Starting fresh? The <a href="https://github.com/tomas-samek/tiko-di#start-a-new-project">Maven archetype</a> scaffolds a runnable project.</p>
       </div>
-      <div class="panel">
-        <h3>Gradle + KSP (Kotlin)</h3>
+
+      <div class="lang-pane" data-lang="kotlin">
+        <h3 class="pane-title">Kotlin · Gradle + KSP</h3>
+        <ol class="steps">
+          <li>
+            <h4>Create the project from the template</h4>
+            <p class="note"><a href="https://github.com/tomas-samek/tiko-kotlin-starter">tiko-kotlin-starter</a> is a GitHub template: one <code>@Component</code>, a <code>main</code> that boots the container, a <code>@TikoTest</code>, and context files for coding agents. On GitHub, click <strong>Use this template</strong>, or use the GitHub CLI:</p>
+<pre><code>gh repo create my-service --private --clone --template tomas-samek/tiko-kotlin-starter</code></pre>
+          </li>
+          <li>
+            <h4>Build and run it</h4>
+            <p class="note">KSP runs Tiko's processor in <code>build</code>, which also runs the test. Then rename <code>com.example</code> and <code>rootProject.name</code> in <code>settings.gradle.kts</code>; <code>tikoVersion</code> in <code>gradle.properties</code> is the Tiko release it builds against.</p>
+<pre><code>cd my-service
+./gradlew build run   <span class="c"># prints: Hello, world!</span></code></pre>
+          </li>
+        </ol>
+        <h4>Adding Tiko to an existing Gradle build</h4>
         <p class="note">Tiko's annotation processor runs on KSP2. From the Kotlin starter's <code>build.gradle.kts</code> (test dependencies trimmed):</p>
 <pre><code><!-- sync:gradle-install -->plugins {
     kotlin(<span class="s">"jvm"</span>) version <span class="s">"2.4.21"</span>
@@ -340,7 +380,6 @@ dependencies {
     kspTest(<span class="s">"io.github.tomas-samek:tiko-processor:0.8.0"</span>)
 }<!-- /sync:gradle-install --></code></pre>
         <p class="note">Construct rules, nullability, and coroutines (<code>tiko-coroutines</code>: a unit of work across suspension, <code>suspend</code> event handlers and Kafka bridges): <a href="https://github.com/tomas-samek/tiko-di/blob/main/.ai-skills/tiko-build/reference/kotlin.md">kotlin.md</a>.</p>
-        <p class="note">Starting fresh? <a href="https://github.com/tomas-samek/tiko-kotlin-starter">tiko-kotlin-starter</a> is a GitHub template for a runnable Kotlin project.</p>
       </div>
     </div>
     <h3 class="after-panels">With a coding agent</h3>
@@ -349,6 +388,7 @@ dependencies {
 io.github.tomas-samek:tiko-archetype:0.8.0 (Java) or the GitHub template
 tomas-samek/tiko-kotlin-starter (Kotlin). Read its .ai-skills/tiko-build/SKILL.md
 first. Build:<!-- /sync:agent-prompt --></code></pre>
+    <p class="note">Next: <a href="https://github.com/tomas-samek/tiko-di/blob/main/docs/getting-started.md">Your first service</a> builds a small HTTP + database + event service with a test, one file at a time.</p>
   </div>
 </section>
 </main>
@@ -360,7 +400,7 @@ first. Build:<!-- /sync:agent-prompt --></code></pre>
       <li><a href="https://github.com/tomas-samek/tiko-di/blob/main/docs/di-and-scopes.md">DI &amp; scopes</a></li>
       <li><a href="https://github.com/tomas-samek/tiko-di/blob/main/docs/events.md">Events</a></li>
       <li><a href="https://github.com/tomas-samek/tiko-di/tree/main/tiko-examples">Examples</a></li>
-      <li><a href="https://github.com/tomas-samek/tiko-di#start-a-new-project">Archetype</a></li>
+      <li><a href="https://github.com/tomas-samek/tiko-di#get-started">Archetype</a></li>
       <li><a href="https://github.com/tomas-samek/tiko-kotlin-starter">Kotlin starter</a></li>
       <li><a href="https://central.sonatype.com/artifact/io.github.tomas-samek/tiko-bom">Maven Central</a></li>
       <li><a href="https://github.com/tomas-samek/tiko-di/releases">Releases</a></li>
