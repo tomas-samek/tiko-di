@@ -104,9 +104,10 @@ partition** until it is removed or the consumer is reconfigured; other partition
 flowing.
 
 **The `ErrorHandler` only observes: returning from it does not skip the record.** The policy
-or a `KafkaIngestErrorDecider` (below) decides what happens to the record. Under `SEEK` the
-`KafkaIngestError` the handler receives on each redelivery is the only trace of a stalled
-partition, so a handler that drops it hides the stall.
+or a `KafkaIngestErrorDecider` (below) decides what happens to the record. Under `SEEK` the handler
+receives a `KafkaIngestError` on each redelivery. A handler that drops it silences those
+lines; the stall then shows only in the runner's own warning (logger `io.tiko.kafka`), logged
+at the 4th, 8th, 16th, … consecutive failure of the same record.
 
 That is deliberate, not an oversight. In general a failure can be transient, and
 deserialization is not exempt: a schema-registry deserializer makes a network call, so

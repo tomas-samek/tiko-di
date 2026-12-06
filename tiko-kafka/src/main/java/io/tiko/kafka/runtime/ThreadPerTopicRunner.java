@@ -68,6 +68,9 @@ public final class ThreadPerTopicRunner implements KafkaConsumerRunner {
     /** How long a suspend bridge cancelled at shutdown gets to run its cleanup (#681). */
     private static final Duration CANCEL_GRACE = Duration.ofSeconds(1);
 
+    /** The consecutive failure of one record at which a SEEK stall is first logged (#908). */
+    private static final int STALL_LOG_FIRST_ATTEMPT = 4;
+
     private record Attempt(long offset, int count) {}
 
     // Partitions paused after a SEEK, mapped to the System.nanoTime() at which they resume (#478).
@@ -358,7 +361,7 @@ public final class ThreadPerTopicRunner implements KafkaConsumerRunner {
             commitSafely(tp, r.offset() + 1);
             return true;
         }
-        seekWithBackoff(tp, r.offset(), nextAttempt(tp, r.offset()));
+        seekWithBackoff(tp, r.offset(), nextAttempt(tp, r.offset()), error.cause());
         return false;
     }
 
@@ -369,7 +372,7 @@ public final class ThreadPerTopicRunner implements KafkaConsumerRunner {
         return switch (decide(error, attempt)) {
             case SEEK -> {
                 routeError(error);
-                seekWithBackoff(tp, r.offset(), attempt);
+                seekWithBackoff(tp, r.offset(), attempt, ex);
                 yield false;
             }
             case SKIP -> {
@@ -431,7 +434,8 @@ public final class ThreadPerTopicRunner implements KafkaConsumerRunner {
      * a permanently failing record redelivers at the backoff pace instead of on every poll while
      * the topic's other partitions keep flowing. {@code seek-backoff: PT0S} redelivers immediately.
      */
-    private void seekWithBackoff(TopicPartition tp, long offset, int attempt) {
+    private void seekWithBackoff(TopicPartition tp, long offset, int attempt, Throwable cause) {
+        logStallIfDue(tp, offset, attempt, cause);
         seekSafely(tp, offset);
         Duration delay = seekBackoff(attempt, config.seekBackoff(), config.seekBackoffMax());
         if (delay.isZero()) return;
@@ -443,6 +447,26 @@ public final class ThreadPerTopicRunner implements KafkaConsumerRunner {
             // new assignee, which applies its own backoff. Nothing to resume here.
             resumeAt.remove(tp);
         }
+    }
+
+    /**
+     * Logs a partition held on one record by {@code SEEK} at the 4th, 8th, 16th, … consecutive failure (#908). The
+     * {@code KafkaIngestError} each attempt routes to the {@code ErrorHandler} is otherwise the only trace, and a
+     * handler that drops it hid the stall. Doubling keeps the line rare even with no backoff; a record that fails a
+     * few times and then succeeds logs nothing. The cause is named by its class only: its message may quote the
+     * payload.
+     */
+    private void logStallIfDue(TopicPartition tp, long offset, int attempt, Throwable cause) {
+        if (attempt < STALL_LOG_FIRST_ATTEMPT || Integer.bitCount(attempt) != 1) return;
+        String remedy = decider == null
+                ? "tiko.kafka.poison-record-policy is SEEK, which redelivers it until it succeeds; the SKIP policy"
+                        + " or a KafkaIngestErrorDecider moves past it"
+                : "the KafkaIngestErrorDecider keeps returning SEEK; return SKIP or DEAD_LETTER from it to move past"
+                        + " the record";
+        LoggerHolder.LOG.log(
+                System.Logger.Level.WARNING,
+                "Kafka partition " + tp + " is stalled at offset " + offset + ": the record has failed " + attempt
+                        + " times in a row (last cause: " + cause.getClass().getName() + "). " + remedy + ".");
     }
 
     /** Resumes every paused partition whose backoff has elapsed, one at a time (#478). */

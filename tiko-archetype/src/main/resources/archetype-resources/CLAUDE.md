@@ -208,7 +208,8 @@ get production behaviour; for "retry a few times, then dead-letter" register one
 [`reference/kafka.md`](./.ai-skills/tiko-build/reference/kafka.md).
 
 The `ErrorHandler` only observes: returning from it does not skip the record. Under `SEEK`
-a handler that drops the `KafkaIngestError` hides a stalled partition.
+a handler that drops the `KafkaIngestError` leaves only the runner's own stall warning, at the
+4th, 8th, 16th, … consecutive failure of one record.
 
 ### Kafka producers: publish the event, never call the sink
 
