@@ -53,6 +53,10 @@ public class OrderKafkaPublisher {
 }
 ```
 
+**Never call a `@KafkaSink` method yourself: a direct call sends nothing.** It is an ordinary
+Java call that returns its argument, and nothing logs or fails. Publish the event on the
+`EventBus` (`bus.publish(event)`); the runtime calls the sink.
+
 These two examples are two services (order and warehouse in example 08), not one. In one module, a
 sink that takes the event type a source returns from the same topic is a compile error: each
 record read would be sent to the topic again, without end. So are two sources on one topic in one
@@ -98,6 +102,11 @@ partition with a doubling backoff (`seek-backoff`, default `PT0.5S`, capped at
 `seek-backoff-max`, default `PT30S`). A genuinely bad record therefore **blocks its
 partition** until it is removed or the consumer is reconfigured; other partitions keep
 flowing.
+
+**The `ErrorHandler` only observes: returning from it does not skip the record.** The policy
+or a `KafkaIngestErrorDecider` (below) decides what happens to the record. Under `SEEK` the
+`KafkaIngestError` the handler receives on each redelivery is the only trace of a stalled
+partition, so a handler that drops it hides the stall.
 
 That is deliberate, not an oversight. In general a failure can be transient, and
 deserialization is not exempt: a schema-registry deserializer makes a network call, so

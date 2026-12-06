@@ -207,6 +207,14 @@ get production behaviour; for "retry a few times, then dead-letter" register one
 `KafkaIngestErrorDecider` — see
 [`reference/kafka.md`](./.ai-skills/tiko-build/reference/kafka.md).
 
+The `ErrorHandler` only observes: returning from it does not skip the record. Under `SEEK`
+a handler that drops the `KafkaIngestError` hides a stalled partition.
+
+### Kafka producers: publish the event, never call the sink
+
+A `@KafkaSink` method runs when its parameter type is published on the `EventBus`. Never
+call it yourself: a direct call sends nothing, and nothing logs or fails.
+
 ## Optional Tiko modules
 
 The starter `pom.xml` wires the core (`tiko-api`, `tiko-runtime`) + the processor; opt into more by uncommenting its block:
