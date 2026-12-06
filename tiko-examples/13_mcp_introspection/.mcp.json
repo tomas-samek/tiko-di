@@ -4,7 +4,7 @@
       "command": "java",
       "args": [
         "-jar",
-        "../../tiko-mcp/target/tiko-mcp-0.8.1.jar",
+        "../../tiko-mcp/target/tiko-mcp-0.8.2-SNAPSHOT.jar",
         "."
       ]
     }
