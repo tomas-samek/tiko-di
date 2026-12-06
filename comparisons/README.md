@@ -88,7 +88,7 @@ iter,create_ns,first_get_a_ns,first_get_b_ns,close_ns,total_ns
 ## Latest results
 
 _Filled by hand after a fresh `analyze.ps1` run. Numbers are machine-specific — Java 21.0.9, Windows 11, default G1GC,
-Tiko 0.8.0, 2026-11-29, an idle machine. Re-run locally; don't take these as gospel._
+Tiko 0.8.1, 2026-12-06, an idle machine. Re-run locally; don't take these as gospel._
 
 All eight frameworks wired up.
 
@@ -96,58 +96,58 @@ All eight frameworks wired up.
 
 | framework                        |  n |   min | median |   max |
 |----------------------------------|---:|------:|-------:|------:|
-| _jvm baseline (`java -version`)_ | 20 |  61.5 |   62.9 |  76.3 |
-| plain                            | 20 | 113.3 |  133.1 | 141.6 |
-| dagger                           | 20 | 124.3 |  140.5 | 183.8 |
-| avaje                            | 20 | 166.0 |  171.2 | 224.2 |
-| tiko                             | 20 | 160.0 |  172.0 | 325.2 |
-| hk2                              | 20 | 209.9 |  227.1 | 258.7 |
-| guice                            | 20 | 281.7 |  297.7 | 326.7 |
-| spring                           | 20 | 341.0 |  363.0 | 417.2 |
-| micronaut                        | 20 | 382.7 |  387.9 | 480.4 |
+| _jvm baseline (`java -version`)_ | 20 |  62.3 |   64.1 |  79.5 |
+| plain                            | 20 | 114.7 |  138.5 | 147.3 |
+| dagger                           | 20 | 126.7 |  139.8 | 231.2 |
+| tiko                             | 20 | 168.4 |  170.4 | 369.3 |
+| avaje                            | 20 | 167.4 |  174.8 | 250.9 |
+| hk2                              | 20 | 212.2 |  230.1 | 247.2 |
+| guice                            | 20 | 283.8 |  298.5 | 312.1 |
+| spring                           | 20 | 342.5 |  357.7 | 372.0 |
+| micronaut                        | 20 | 370.9 |  374.6 | 500.6 |
 
 ### Internal phases — median ms (cold iter=0), ordered by ascending `total_ns`
 
 | framework |  n | create | first_get_a | first_get_b | close | total |
 |-----------|---:|-------:|------------:|------------:|------:|------:|
-| plain     | 20 |    0.0 |        33.7 |         1.3 |   0.0 |  35.1 |
-| dagger    | 20 |   11.5 |        26.9 |         0.8 |   0.0 |  39.1 |
-| tiko      | 20 |   52.6 |        19.5 |         0.6 |   2.9 |  75.6 |
-| avaje     | 20 |   94.5 |         0.0 |         0.0 |   0.0 |  94.5 |
-| hk2       | 20 |  112.3 |        16.8 |         0.8 |   2.2 | 132.7 |
-| guice     | 20 |  179.2 |        19.9 |         0.2 |   0.0 | 198.9 |
-| spring    | 20 |  264.3 |         0.3 |         0.0 |   0.8 | 265.5 |
-| micronaut | 20 |  259.8 |        16.5 |         1.9 |   7.5 | 285.2 |
+| plain     | 20 |    0.0 |        33.0 |         1.3 |   0.0 |  34.3 |
+| dagger    | 20 |   12.0 |        28.5 |         0.8 |   0.0 |  41.7 |
+| tiko      | 20 |   51.1 |        19.7 |         0.6 |   2.9 |  74.4 |
+| avaje     | 20 |   96.3 |         0.0 |         0.0 |   0.0 |  96.3 |
+| hk2       | 20 |  111.0 |        16.4 |         0.8 |   2.2 | 130.7 |
+| guice     | 20 |  178.4 |        19.9 |         0.3 |   0.0 | 198.0 |
+| spring    | 20 |  253.0 |         0.3 |         0.0 |   0.8 | 254.1 |
+| micronaut | 20 |  251.1 |        16.2 |         1.8 |   7.2 | 276.1 |
 
 > **Apples-to-apples is `total`, not `create`.** Tiko, Dagger, Guice, and HK2 defer `@PostConstruct` to first access — the cost splits between `create_ns` and `first_get_*_ns`. Avaje, Spring, and Micronaut eagerly run everything during context construction. Comparing only `create_ns` would unfairly flatter the lazy frameworks.
 
 Reading:
 
-- **Plain** is the floor — about 70 ms over `java -version` for class loading + the actual `new` calls.
-- **Dagger** lands ~4 ms above plain on `total_ns` — the cheapest DI framework here, and ~7 ms above plain on wall
+- **Plain** is the floor — about 74 ms over `java -version` for class loading + the actual `new` calls.
+- **Dagger** lands ~7 ms above plain on `total_ns` — the cheapest DI framework here, and ~1 ms above plain on wall
   time. `DaggerAppComponent.create()` is essentially a constructor call: no module discovery, no aggregator.
-- **Tiko** adds ~41 ms over plain on `total_ns`, ~37 ms more than Dagger. Both are compile-time and lazy. The
-  difference is `Tiko.create()` (53 ms) vs `DaggerAppComponent.create()` (12 ms): Tiko finds each module's container
+- **Tiko** adds ~40 ms over plain on `total_ns`, ~33 ms more than Dagger. Both are compile-time and lazy. The
+  difference is `Tiko.create()` (51 ms) vs `DaggerAppComponent.create()` (12 ms): Tiko finds each module's container
   through `ServiceLoader`, and starts the runtime parts the next section lists. Dagger needs neither, because its
-  `@Component` interface lists the modules at compile time. One slow sample (325 ms) sets Tiko's wall-time max; the
+  `@Component` interface lists the modules at compile time. One slow sample (369 ms) sets Tiko's wall-time max; the
   median is unaffected.
-- **Avaje** sits at ~95 ms `total_ns` — about 19 ms above Tiko, and tied with it on wall time. Compile-time like
+- **Avaje** sits at ~96 ms `total_ns` — about 22 ms above Tiko, and within 5 ms of it on wall time. Compile-time like
   Tiko/Dagger, but **eager** by default: `BeanScope.builder().build()` constructs every singleton before returning, so
   all the `@PostConstruct` work lands in `create_ns` and `first_get_*` are essentially Map lookups (~10 µs each). The
   shape is identical to Spring's, just much cheaper because the wiring is generated, not reflective.
-- **HK2** at ~133 ms `total_ns` is the cheapest runtime-reflection framework here, ~66 ms below Guice. Like Guice it's
+- **HK2** at ~131 ms `total_ns` is the cheapest runtime-reflection framework here, ~67 ms below Guice. Like Guice it's
   lazy (`bindAsContract().in(Singleton.class)` defers construction to first `getService(...)`), and like Guice it pulls
   in a bytecode-manipulation library (javassist instead of cglib), but the HK2 core is leaner. It does real work in
   `close()` too (~2 ms shutdown).
-- **Guice** is ~66 ms above HK2 on `total_ns`. Most of the cost is `Guice.createInjector(...)` — runtime reflection
+- **Guice** is ~67 ms above HK2 on `total_ns`. Most of the cost is `Guice.createInjector(...)` — runtime reflection
   plus cglib for proxy/AOP infrastructure, even though we don't use either. Lazy `@Provides @Singleton` means
   construction still splits across `create + first_get_a`, like HK2.
-- **Spring** is at ~266 ms `total_ns`. Almost all of it lives in `create_ns` because
+- **Spring** is at ~254 ms `total_ns`. Almost all of it lives in `create_ns` because
   `AnnotationConfigApplicationContext` does `@ComponentScan`, classpath reflection, and eager instantiation of every
   singleton (including `@PostConstruct`) before returning. After that, `getBean` is essentially free — but the bill is
   paid.
-- **Micronaut** (using only `micronaut-inject` + `micronaut-context`, no full framework) tops the chart at ~285 ms
-  `total_ns`, ~20 ms above Spring, despite being compile-time DI. The interesting finding: compile-time DI ≠ fast
+- **Micronaut** (using only `micronaut-inject` + `micronaut-context`, no full framework) tops the chart at ~276 ms
+  `total_ns`, ~22 ms above Spring, despite being compile-time DI. The interesting finding: compile-time DI ≠ fast
   startup on its own. Micronaut generates `BeanDefinition` classes at compile time, but `BeanContext.run()` still
   service-loads them via `META-INF/micronaut/...`, instantiates them eagerly, and pulls in `micronaut-aop` even when no
   aspects are used. Also the framework with the largest `close()` cost here (~7 ms) — graceful shutdown is on by
@@ -155,15 +155,15 @@ Reading:
 
 Four clusters emerge:
 
-- **Lean compile-time, lazy** (35–39 ms): plain, dagger
-- **Compile-time with a container at run time** (76–95 ms): tiko (lazy; module discovery and runtime parts in
+- **Lean compile-time, lazy** (34–42 ms): plain, dagger
+- **Compile-time with a container at run time** (74–96 ms): tiko (lazy; module discovery and runtime parts in
   `create()`), avaje (eager)
-- **Runtime reflection, lazy** (133–199 ms): hk2, guice — same conceptual model, HK2 is meaningfully cheaper here
-- **Eager-with-overhead** (266–285 ms): spring, micronaut
+- **Runtime reflection, lazy** (131–198 ms): hk2, guice — same conceptual model, HK2 is meaningfully cheaper here
+- **Eager-with-overhead** (254–276 ms): spring, micronaut
 
 Two axes decide the order. **Compile-time vs runtime** sets the scale: every compile-time container but Micronaut
 comes in below every runtime-reflection one. **Lazy vs eager** matters within each class: Avaje (eager) pays ~55 ms
-over Dagger (lazy), Spring (eager) ~67 ms over Guice (lazy). Micronaut shows that generated wiring alone does not
+over Dagger (lazy), Spring (eager) ~56 ms over Guice (lazy). Micronaut shows that generated wiring alone does not
 predict cost: discovered and built eagerly at run time, it ends above Spring.
 
 ## What Tiko's `create()` pays for since 0.2.0

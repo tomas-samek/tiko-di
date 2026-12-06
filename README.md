@@ -79,7 +79,7 @@ Pick your language. Java projects build with Maven, Kotlin projects with Gradle 
 mvn archetype:generate \
     -DarchetypeGroupId=io.github.tomas-samek \
     -DarchetypeArtifactId=tiko-archetype \
-    -DarchetypeVersion=0.8.0 \
+    -DarchetypeVersion=0.8.1 \
     -DgroupId=com.example \
     -DartifactId=my-app \
     -DinteractiveMode=false
@@ -96,7 +96,7 @@ mvn compile exec:java   # prints: Hello, world!
         <dependency>
             <groupId>io.github.tomas-samek</groupId>
             <artifactId>tiko-bom</artifactId>
-            <version>0.8.0</version>
+            <version>0.8.1</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -164,12 +164,12 @@ plugins {
 }
 
 dependencies {
-    implementation("io.github.tomas-samek:tiko-api:0.8.0")
-    implementation("io.github.tomas-samek:tiko-runtime:0.8.0")
+    implementation("io.github.tomas-samek:tiko-api:0.8.1")
+    implementation("io.github.tomas-samek:tiko-runtime:0.8.1")
     // Tiko's annotation processor runs on KSP; the generated container is Java.
-    ksp("io.github.tomas-samek:tiko-processor:0.8.0")
+    ksp("io.github.tomas-samek:tiko-processor:0.8.1")
     // The processor runs on the test compile too, so @TestComponent overrides apply.
-    kspTest("io.github.tomas-samek:tiko-processor:0.8.0")
+    kspTest("io.github.tomas-samek:tiko-processor:0.8.1")
 }
 ```
 
@@ -183,8 +183,8 @@ With a coding agent? Paste this prompt into an empty directory's session, and de
 
 <!-- sync:agent-prompt -->
 ```text
-Start a Tiko 0.8.0 service from the archetype
-io.github.tomas-samek:tiko-archetype:0.8.0 (Java) or the GitHub template
+Start a Tiko 0.8.1 service from the archetype
+io.github.tomas-samek:tiko-archetype:0.8.1 (Java) or the GitHub template
 tomas-samek/tiko-kotlin-starter (Kotlin). Read its .ai-skills/tiko-build/SKILL.md
 first. Build:
 ```
@@ -327,23 +327,23 @@ policy — a different layer than framework logging.
 
 ## Measured cold-start
 
-The `comparisons/` directory holds eight self-contained, side-by-side implementations of the same four-singleton, two-module workload — plain Java (no DI), Tiko, Dagger 2, Avaje Inject, HK2, Guice, Spring, and Micronaut (`micronaut-inject` only). Median of 20 cold JVM invocations, default JVM, default GC, Java 21, on a development laptop, Tiko 0.8.0. **These numbers move on different hardware** — re-run locally before drawing conclusions.
+The `comparisons/` directory holds eight self-contained, side-by-side implementations of the same four-singleton, two-module workload — plain Java (no DI), Tiko, Dagger 2, Avaje Inject, HK2, Guice, Spring, and Micronaut (`micronaut-inject` only). Median of 20 cold JVM invocations, default JVM, default GC, Java 21, on a development laptop, Tiko 0.8.1. **These numbers move on different hardware** — re-run locally before drawing conclusions.
 
 | Framework                        | Wall-clock (ms) | `total_ns` (ms) | Style                      |
 |----------------------------------|----------------:|----------------:|----------------------------|
-| _jvm baseline (`java -version`)_ |              63 |               — | —                          |
-| plain (no DI)                    |             133 |              35 | floor reference            |
-| **dagger**                       |         **141** |          **39** | compile-time, lazy         |
-| **tiko**                         |         **172** |          **76** | compile-time, lazy         |
-| avaje                            |             171 |              95 | compile-time, eager        |
-| hk2                              |             227 |             133 | runtime, reflection, lazy  |
-| guice                            |             298 |             199 | runtime, reflection, lazy  |
-| spring                           |             363 |             266 | runtime, reflection, eager |
-| micronaut (inject-only)          |             388 |             285 | compile-time, eager + AOP  |
+| _jvm baseline (`java -version`)_ |              64 |               — | —                          |
+| plain (no DI)                    |             139 |              34 | floor reference            |
+| **dagger**                       |         **140** |          **42** | compile-time, lazy         |
+| **tiko**                         |         **170** |          **74** | compile-time, lazy         |
+| avaje                            |             175 |              96 | compile-time, eager        |
+| hk2                              |             230 |             131 | runtime, reflection, lazy  |
+| guice                            |             299 |             198 | runtime, reflection, lazy  |
+| spring                           |             358 |             254 | runtime, reflection, eager |
+| micronaut (inject-only)          |             375 |             276 | compile-time, eager + AOP  |
 
 The `total_ns` column sums the four phases the bench measures (`create + first_get_a + first_get_b + close`) and is the apples-to-apples comparison: it accounts for both eager (Avaje, Spring, Micronaut) and lazy (Tiko, Dagger, Guice, HK2) initialisation strategies. See [`comparisons/README.md`](./comparisons/README.md) for full per-phase tables, methodology, caveats, and reproduction.
 
-The honest reading: two axes. **Compile-time vs runtime** sets the scale — Dagger, Tiko and Avaje (39–95 ms `total_ns`) all come in below the runtime-reflection frameworks HK2, Guice and Spring (133–266 ms). Micronaut is the exception: its wiring is generated, but its bean definitions are service-loaded, built eagerly and wrapped in AOP infrastructure at run time (285 ms). **Lazy vs eager** matters inside each class: Avaje (eager) pays about 55 ms over Dagger (lazy), Spring (eager) about 67 ms over Guice (lazy). Tiko is lazy like Dagger; its `create()` takes 53 ms against Dagger's 12 for the module discovery and runtime parts listed in [What Tiko's `create()` pays for](./comparisons/README.md#what-tikos-create-pays-for-since-020). On wall-clock, Tiko and Avaje tie.
+The honest reading: two axes. **Compile-time vs runtime** sets the scale — Dagger, Tiko and Avaje (42–96 ms `total_ns`) all come in below the runtime-reflection frameworks HK2, Guice and Spring (131–254 ms). Micronaut is the exception: its wiring is generated, but its bean definitions are service-loaded, built eagerly and wrapped in AOP infrastructure at run time (276 ms). **Lazy vs eager** matters inside each class: Avaje (eager) pays about 55 ms over Dagger (lazy), Spring (eager) about 56 ms over Guice (lazy). Tiko is lazy like Dagger; its `create()` takes 51 ms against Dagger's 12 for the module discovery and runtime parts listed in [What Tiko's `create()` pays for](./comparisons/README.md#what-tikos-create-pays-for-since-020). On wall-clock, Tiko and Avaje are within 5 ms of each other.
 
 ## Working with AI agents
 
