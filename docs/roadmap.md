@@ -152,6 +152,7 @@ After 0.3.0 the work is planned per release. Each release's notes are on the [re
 | 0.6.0 | 2026-10-11 | The hardening release: security hardening and the config pipeline | [0.6.0](https://github.com/tomas-samek/tiko-di/milestone/16) |
 | 0.7.0 | 2026-11-16 | Kotlin on Gradle and KSP2, `tiko-test` on KSP, and the whole-repository review | [0.7.0](https://github.com/tomas-samek/tiko-di/milestone/17), [Kotlin K1](https://github.com/tomas-samek/tiko-di/milestone/18), [Kotlin K1.5](https://github.com/tomas-samek/tiko-di/milestone/19) |
 | 0.8.0 | 2026-11-29 | Kotlin coroutines: a unit of work across suspension (`tiko-coroutines`), `suspend` event handlers and Kafka bridges, the Ktor cookbook, the Kotlin starter | [0.8.0](https://github.com/tomas-samek/tiko-di/milestone/21), [Kotlin K2](https://github.com/tomas-samek/tiko-di/milestone/20) |
+| 0.8.1 | 2026-12-06 | Patch: a Kafka partition stalled under `SEEK` is logged by the runner; the Kafka reference says a direct `@KafkaSink` call sends nothing and the `ErrorHandler` does not skip a record | [0.8.1](https://github.com/tomas-samek/tiko-di/milestone/23) |
 
 ## Planned
 

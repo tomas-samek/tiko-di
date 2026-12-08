@@ -345,26 +345,26 @@ Tiko.create(ConfigSources.classpath(<span class="s">"application.yaml"</span>)).
 }</code></pre>
 
     <h3 style="margin-top:40px">Measured cold start</h3>
-    <p class="note">The same four-singleton, two-module workload in eight setups. Median of 20 cold JVM invocations, default JVM and GC, Java 21, on a development laptop, Tiko 0.8.0. These numbers move on different hardware — re-run locally before drawing conclusions. <code>total_ns</code> sums create + first gets + close.</p>
+    <p class="note">The same four-singleton, two-module workload in eight setups. Median of 20 cold JVM invocations, default JVM and GC, Java 21, on a development laptop, Tiko 0.8.1. These numbers move on different hardware — re-run locally before drawing conclusions. <code>total_ns</code> sums create + first gets + close.</p>
     <div class="table-scroll">
       <table>
         <thead>
           <tr><th>Setup</th><th class="num">Wall-clock (ms)</th><th class="num"><code>total_ns</code> (ms)</th><th>Style</th></tr>
         </thead>
         <tbody>
-          <tr><td>jvm baseline (<code>java -version</code>)</td><td class="num">63</td><td class="num">—</td><td>—</td></tr>
-          <tr><td>plain (no DI)</td><td class="num">133</td><td class="num">35</td><td>floor reference</td></tr>
-          <tr><td>dagger</td><td class="num">141</td><td class="num">39</td><td>compile-time, lazy</td></tr>
-          <tr class="tiko"><td>tiko</td><td class="num">172</td><td class="num">76</td><td>compile-time, lazy</td></tr>
-          <tr><td>avaje</td><td class="num">171</td><td class="num">95</td><td>compile-time, eager</td></tr>
-          <tr><td>hk2</td><td class="num">227</td><td class="num">133</td><td>runtime, reflection, lazy</td></tr>
-          <tr><td>guice</td><td class="num">298</td><td class="num">199</td><td>runtime, reflection, lazy</td></tr>
-          <tr><td>spring</td><td class="num">363</td><td class="num">266</td><td>runtime, reflection, eager</td></tr>
-          <tr><td>micronaut (inject-only)</td><td class="num">388</td><td class="num">285</td><td>compile-time, eager + AOP</td></tr>
+          <tr><td>jvm baseline (<code>java -version</code>)</td><td class="num">64</td><td class="num">—</td><td>—</td></tr>
+          <tr><td>plain (no DI)</td><td class="num">139</td><td class="num">34</td><td>floor reference</td></tr>
+          <tr><td>dagger</td><td class="num">140</td><td class="num">42</td><td>compile-time, lazy</td></tr>
+          <tr class="tiko"><td>tiko</td><td class="num">170</td><td class="num">74</td><td>compile-time, lazy</td></tr>
+          <tr><td>avaje</td><td class="num">175</td><td class="num">96</td><td>compile-time, eager</td></tr>
+          <tr><td>hk2</td><td class="num">230</td><td class="num">131</td><td>runtime, reflection, lazy</td></tr>
+          <tr><td>guice</td><td class="num">299</td><td class="num">198</td><td>runtime, reflection, lazy</td></tr>
+          <tr><td>spring</td><td class="num">358</td><td class="num">254</td><td>runtime, reflection, eager</td></tr>
+          <tr><td>micronaut (inject-only)</td><td class="num">375</td><td class="num">276</td><td>compile-time, eager + AOP</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">The honest reading: two axes. <strong>Compile-time vs runtime</strong> sets the scale — Dagger, Tiko and Avaje (39–95 ms <code>total_ns</code>) all come in below the runtime-reflection frameworks HK2, Guice and Spring (133–266 ms). Micronaut is the exception: its wiring is generated, but its bean definitions are service-loaded, built eagerly and wrapped in AOP infrastructure at run time (285 ms). <strong>Lazy vs eager</strong> matters inside each class: Avaje (eager) pays about 55 ms over Dagger (lazy), Spring (eager) about 67 ms over Guice (lazy). Tiko is lazy like Dagger; its <code>create()</code> takes 53 ms against Dagger's 12 for module discovery and the runtime parts it starts. On wall-clock, Tiko and Avaje tie.</p>
+    <p class="note">The honest reading: two axes. <strong>Compile-time vs runtime</strong> sets the scale — Dagger, Tiko and Avaje (42–96 ms <code>total_ns</code>) all come in below the runtime-reflection frameworks HK2, Guice and Spring (131–254 ms). Micronaut is the exception: its wiring is generated, but its bean definitions are service-loaded, built eagerly and wrapped in AOP infrastructure at run time (276 ms). <strong>Lazy vs eager</strong> matters inside each class: Avaje (eager) pays about 55 ms over Dagger (lazy), Spring (eager) about 56 ms over Guice (lazy). Tiko is lazy like Dagger; its <code>create()</code> takes 51 ms against Dagger's 12 for module discovery and the runtime parts it starts. On wall-clock, Tiko and Avaje are within 5 ms of each other.</p>
     <p class="note">Methodology, per-phase tables and reproduction: <a href="https://github.com/tomas-samek/tiko-di/blob/main/comparisons/README.md">comparisons/README.md</a>.</p>
   </div>
 </section>
@@ -386,7 +386,7 @@ Tiko.create(ConfigSources.classpath(<span class="s">"application.yaml"</span>)).
 <pre><code>mvn archetype:generate \
     -DarchetypeGroupId=io.github.tomas-samek \
     -DarchetypeArtifactId=tiko-archetype \
-    -DarchetypeVersion=<!-- sync:archetype-version -->0.8.0<!-- /sync:archetype-version --> \
+    -DarchetypeVersion=<!-- sync:archetype-version -->0.8.1<!-- /sync:archetype-version --> \
     -DgroupId=com.example \
     -DartifactId=my-app \
     -DinteractiveMode=false</code></pre>
@@ -405,7 +405,7 @@ mvn compile exec:java   <span class="c"># prints: Hello, world!</span></code></p
         &lt;dependency&gt;
             &lt;groupId&gt;io.github.tomas-samek&lt;/groupId&gt;
             &lt;artifactId&gt;tiko-bom&lt;/artifactId&gt;
-            &lt;version&gt;<!-- sync:bom-version -->0.8.0<!-- /sync:bom-version -->&lt;/version&gt;
+            &lt;version&gt;<!-- sync:bom-version -->0.8.1<!-- /sync:bom-version -->&lt;/version&gt;
             &lt;type&gt;pom&lt;/type&gt;
             &lt;scope&gt;import&lt;/scope&gt;
         &lt;/dependency&gt;
@@ -471,19 +471,19 @@ mvn compile exec:java   <span class="c"># prints: Hello, world!</span></code></p
 }
 
 dependencies {
-    implementation(<span class="s">"io.github.tomas-samek:tiko-api:0.8.0"</span>)
-    implementation(<span class="s">"io.github.tomas-samek:tiko-runtime:0.8.0"</span>)
+    implementation(<span class="s">"io.github.tomas-samek:tiko-api:0.8.1"</span>)
+    implementation(<span class="s">"io.github.tomas-samek:tiko-runtime:0.8.1"</span>)
     <span class="c">// Tiko's annotation processor runs on KSP; the generated container is Java.</span>
-    ksp(<span class="s">"io.github.tomas-samek:tiko-processor:0.8.0"</span>)
-    kspTest(<span class="s">"io.github.tomas-samek:tiko-processor:0.8.0"</span>)
+    ksp(<span class="s">"io.github.tomas-samek:tiko-processor:0.8.1"</span>)
+    kspTest(<span class="s">"io.github.tomas-samek:tiko-processor:0.8.1"</span>)
 }<!-- /sync:gradle-install --></code></pre>
         <p class="note">Construct rules, nullability, and coroutines (<code>tiko-coroutines</code>: a unit of work across suspension, <code>suspend</code> event handlers and Kafka bridges): <a href="https://github.com/tomas-samek/tiko-di/blob/main/.ai-skills/tiko-build/reference/kotlin.md">kotlin.md</a>.</p>
       </div>
     </div>
     <h3 class="after-panels">With a coding agent</h3>
     <p class="note">Paste this prompt into an empty directory's session, and describe the service after <code>Build:</code>. The project it starts from carries the agent context and the build skill.</p>
-<pre><code><!-- sync:agent-prompt -->Start a Tiko 0.8.0 service from the archetype
-io.github.tomas-samek:tiko-archetype:0.8.0 (Java) or the GitHub template
+<pre><code><!-- sync:agent-prompt -->Start a Tiko 0.8.1 service from the archetype
+io.github.tomas-samek:tiko-archetype:0.8.1 (Java) or the GitHub template
 tomas-samek/tiko-kotlin-starter (Kotlin). Read its .ai-skills/tiko-build/SKILL.md
 first. Build:<!-- /sync:agent-prompt --></code></pre>
     <p class="note">Next: <a href="https://github.com/tomas-samek/tiko-di/blob/main/docs/getting-started.md">Your first service</a> builds a small HTTP + database + event service with a test, one file at a time.</p>

@@ -18,8 +18,8 @@ service after `Build:`. The project it starts from carries the agent context and
 
 <!-- sync:agent-prompt -->
 ```text
-Start a Tiko 0.8.0 service from the archetype
-io.github.tomas-samek:tiko-archetype:0.8.0 (Java) or the GitHub template
+Start a Tiko 0.8.1 service from the archetype
+io.github.tomas-samek:tiko-archetype:0.8.1 (Java) or the GitHub template
 tomas-samek/tiko-kotlin-starter (Kotlin). Read its .ai-skills/tiko-build/SKILL.md
 first. Build:
 ```
